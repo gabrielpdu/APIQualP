@@ -5,7 +5,9 @@ Aplicação web simples (HTML + CSS + JavaScript puro) que consome a
 lista praças de pedágio, estima combustível, consulta a tabela de frete mínimo da ANTT
 e desenha tudo em um mapa OpenStreetMap.
 
-Sem framework e sem build: o front inteiro é o arquivo `index.html`.
+Sem framework e sem build: o front inteiro é o arquivo `index.html`. A única
+dependência externa é o [Leaflet](https://leafletjs.com) carregado por CDN, que
+desenha o mapa — ou seja, o mapa precisa de internet, mas não de chave de API.
 
 ## O que ele faz
 
@@ -27,9 +29,10 @@ Sem framework e sem build: o front inteiro é o arquivo `index.html`.
 2. No painel, abra a área de **API / Integrações**
 3. Copie o **Access-Token** da sua assinatura
 
-O token é pessoal e cada consulta consome créditos do seu plano. Alguns recursos
-(rota otimizada, evitar locais, rotograma, locais privados) dependem do plano
-Silver ou Gold — a interface marca esses campos com um selo.
+O token é pessoal e cada consulta consome créditos do seu plano. Quatro opções
+dependem de plano superior e aparecem marcadas com um selo em *Opções avançadas*:
+otimizar a ordem das paradas e evitar locais cadastrados (Gold), rotograma e UFs
+percorridas (Silver ou Gold). No plano Bronze elas são ignoradas pela API.
 
 **O token não fica no código.** Ele é digitado em *⚙ Configurações*, salvo no
 `localStorage` do seu navegador e enviado apenas para a API da QualP (ou para o
@@ -79,10 +82,14 @@ Conforme a especificação oficial em [docs.qualp.com.br](https://docs.qualp.com
 |---|---|
 | `POST /rotas/v4` | Cálculo da rota, pedágios, balanças, polilinha e consumo |
 | `POST /tabela-frete/v1` | Frete mínimo e carga/descarga da ANTT |
-| `POST /tabela-frete/v1/antt-resolution` | Resolução ANTT vigente em uma data |
 
-Autenticação em todos: cabeçalho `Access-Token`, com `Content-Type: application/json`
+Autenticação nos dois: cabeçalho `Access-Token`, com `Content-Type: application/json`
 e `Accept: application/json`.
+
+A API tem ainda um `POST /tabela-frete/v1/antt-resolution` só para consultar a
+resolução vigente numa data. Ele **não é usado aqui** porque a resposta de
+`/tabela-frete/v1` já devolve a resolução aplicada no campo `antt_resolution` —
+seria uma chamada a mais consumindo crédito para obter o mesmo dado.
 
 ### Detalhes da integração que valem lembrar
 
@@ -110,8 +117,9 @@ e `Accept: application/json`.
 ## Arquivos
 
 ```
-index.html       aplicação completa (interface + integração com a API)
-server.js        proxy opcional em Node/Express + servidor estático
-package.json     dependência do proxy (express)
-api-docs.json    especificação OpenAPI da API QualP
+index.html            aplicação completa (interface + integração com a API)
+server.js             proxy opcional em Node/Express + servidor estático
+package.json          dependência do proxy (express)
+api-docs.json         especificação OpenAPI da API QualP
+.claude/launch.json   atalho para subir o servidor pelo Claude Code
 ```

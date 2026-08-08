@@ -489,7 +489,8 @@ code{background:var(--fundo); padding:1px 5px; border-radius:4px; font-size:12px
 const API_BASE   = 'https://api.qualp.com.br';
 const EP_ROTAS   = '/rotas/v4';                       // POST — cálculo de rota
 const EP_FRETE   = '/tabela-frete/v1';                // POST — frete mínimo ANTT
-const EP_RESOLU  = '/tabela-frete/v1/antt-resolution';// POST — resolução vigente
+                                                      // (a resolução ANTT aplicada já vem
+                                                      //  no campo antt_resolution da resposta)
 
 const CHAVE_TOKEN     = 'qualp_token';
 const CHAVE_MODO      = 'qualp_modo';
