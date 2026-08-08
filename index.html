@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roteirizador QualP — API v4</title>
+
+<!-- Leaflet (mapa OpenStreetMap, sem chave de API) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+/* ==========================================================================
+   1. Tema e reset
+   ========================================================================== */
+:root{
+  --azul:#1d4ed8; --azul-claro:#eff6ff; --azul-escuro:#1e3a8a;
+  --texto:#1f2937; --texto-fraco:#6b7280; --borda:#e5e7eb;
+  --fundo:#f8fafc; --branco:#fff;
+  --verde:#059669; --verde-claro:#ecfdf5;
+  --vermelho:#dc2626; --vermelho-claro:#fef2f2;
+  --laranja:#ea580c; --amarelo-claro:#fffbeb;
+  --roxo:#7c3aed;
+  --raio:10px;
+  --sombra:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--fundo); color:var(--texto);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:14px; line-height:1.5;
+}
+h1,h2,h3{margin:0; font-weight:600}
+button{font-family:inherit; font-size:inherit; cursor:pointer}
+input,select{font-family:inherit; font-size:inherit}
+
+/* ==========================================================================
+   2. Layout geral
+   ========================================================================== */
+header{
+  background:var(--branco); border-bottom:1px solid var(--borda);
+  padding:12px 20px; display:flex; align-items:center; gap:12px;
+  position:sticky; top:0; z-index:500;
+}
+header h1{font-size:17px}
+header .logo{
+  width:32px; height:32px; border-radius:8px; background:var(--azul);
+  color:#fff; display:grid; place-items:center; font-weight:700; font-size:15px;
+}
+header .espaco{flex:1}
+.selo{
+  font-size:11px; padding:3px 8px; border-radius:999px;
+  background:var(--azul-claro); color:var(--azul-escuro); font-weight:600;
+}
+.selo.alerta{background:var(--vermelho-claro); color:var(--vermelho)}
+.selo.ok{background:var(--verde-claro); color:var(--verde)}
+
+main{
+  display:grid; grid-template-columns:380px 1fr; gap:16px;
+  padding:16px; align-items:start; max-width:1600px; margin:0 auto;
+}
+/* Itens de grid nascem com min-width:auto e não encolhem abaixo do conteúdo.
+   Sem isto, a tabela de pedágios (nowrap) alarga a coluna e cria scroll na página
+   inteira em vez de rolar dentro do próprio .tabela-rolagem. */
+main > aside, main > section{min-width:0}
+@media (max-width:960px){
+  main{grid-template-columns:1fr}
+}
+
+.cartao{
+  background:var(--branco); border:1px solid var(--borda);
+  border-radius:var(--raio); box-shadow:var(--sombra); margin-bottom:16px;
+}
+.cartao > h2{
+  padding:12px 16px; border-bottom:1px solid var(--borda);
+  font-size:14px; display:flex; align-items:center; gap:8px;
+}
+.cartao > .conteudo{padding:16px}
+
+/* ==========================================================================
+   3. Formulário
+   ========================================================================== */
+label{display:block; font-size:12px; font-weight:600; color:var(--texto-fraco); margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],select{
+  width:100%; padding:8px 10px; border:1px solid var(--borda);
+  border-radius:8px; background:var(--branco); color:var(--texto);
+}
+input:focus,select:focus{outline:2px solid var(--azul); outline-offset:-1px; border-color:var(--azul)}
+.campo{margin-bottom:12px}
+.linha{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.linha-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+
+.parada{display:flex; gap:6px; align-items:center; margin-bottom:8px}
+.parada .bolinha{
+  width:22px; height:22px; border-radius:50%; flex:0 0 22px;
+  display:grid; place-items:center; font-size:11px; font-weight:700; color:#fff;
+}
+.parada input{flex:1}
+.parada .remover{
+  border:1px solid var(--borda); background:var(--branco); color:var(--vermelho);
+  width:30px; height:32px; border-radius:8px; flex:0 0 30px; line-height:1;
+}
+.parada .remover:disabled{opacity:.3; cursor:not-allowed}
+
+.btn{
+  border:1px solid var(--borda); background:var(--branco); color:var(--texto);
+  padding:8px 14px; border-radius:8px; font-weight:600;
+}
+.btn:hover{background:var(--fundo)}
+.btn-primario{background:var(--azul); border-color:var(--azul); color:#fff; width:100%; padding:11px}
+.btn-primario:hover{background:var(--azul-escuro)}
+.btn-primario:disabled{opacity:.6; cursor:not-allowed}
+.btn-pequeno{padding:5px 10px; font-size:12px}
+
+details.avancado{border-top:1px solid var(--borda); margin-top:4px; padding-top:10px}
+details.avancado summary{
+  cursor:pointer; font-size:12px; font-weight:600; color:var(--azul); margin-bottom:10px;
+}
+.check{display:flex; align-items:center; gap:7px; margin-bottom:8px; font-size:13px}
+.check input{width:auto; margin:0}
+.check label{margin:0; font-size:13px; font-weight:400; color:var(--texto)}
+.ajuda{font-size:11px; color:var(--texto-fraco); margin-top:3px}
+
+/* ==========================================================================
+   4. Resultado — cartões de resumo
+   ========================================================================== */
+.resumo{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px}
+.metrica{
+  background:var(--branco); border:1px solid var(--borda); border-radius:var(--raio);
+  padding:12px 14px; box-shadow:var(--sombra);
+}
+.metrica .rotulo{font-size:11px; color:var(--texto-fraco); text-transform:uppercase; letter-spacing:.03em; font-weight:600}
+.metrica .valor{font-size:20px; font-weight:700; margin-top:2px}
+.metrica .extra{font-size:11px; color:var(--texto-fraco)}
+.metrica.destaque{background:var(--azul); border-color:var(--azul)}
+.metrica.destaque .rotulo,.metrica.destaque .extra{color:#c7d7fe}
+.metrica.destaque .valor{color:#fff}
+
+/* ==========================================================================
+   5. Mapa
+   ========================================================================== */
+#mapa{height:420px; width:100%; border-radius:var(--raio); z-index:1}
+@media (max-width:960px){#mapa{height:300px}}
+.marcador{
+  border-radius:50%; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4);
+  display:grid; place-items:center; color:#fff; font-size:10px; font-weight:700;
+}
+.legenda-mapa{
+  display:flex; flex-wrap:wrap; gap:14px; padding:10px 16px;
+  border-top:1px solid var(--borda); font-size:12px; color:var(--texto-fraco);
+}
+.legenda-mapa span{display:flex; align-items:center; gap:5px}
+.legenda-mapa i{width:11px; height:11px; border-radius:50%; display:inline-block}
+
+/* ==========================================================================
+   6. Abas e tabelas
+   ========================================================================== */
+.abas{display:flex; gap:2px; border-bottom:1px solid var(--borda); padding:0 8px; overflow-x:auto}
+.abas button{
+  border:none; background:none; padding:11px 14px; font-weight:600; font-size:13px;
+  color:var(--texto-fraco); border-bottom:2px solid transparent; white-space:nowrap;
+}
+.abas button.ativa{color:var(--azul); border-bottom-color:var(--azul)}
+.painel-aba{padding:16px; display:none}
+.painel-aba.ativo{display:block}
+
+.tabela-rolagem{overflow-x:auto; -webkit-overflow-scrolling:touch}
+table{width:100%; border-collapse:collapse; font-size:13px}
+th,td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--borda); white-space:nowrap}
+th{font-size:11px; text-transform:uppercase; color:var(--texto-fraco); font-weight:600; background:var(--fundo)}
+tbody tr:hover{background:var(--azul-claro)}
+td.num,th.num{text-align:right}
+tfoot td{font-weight:700; background:var(--fundo); border-top:2px solid var(--borda)}
+.tag{
+  display:inline-block; font-size:10px; padding:1px 6px; border-radius:4px;
+  background:var(--amarelo-claro); color:var(--laranja); font-weight:600; margin-left:4px;
+}
+
+/* ==========================================================================
+   7. Alternativas, histórico, mensagens
+   ========================================================================== */
+.alternativas{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px}
+.alternativa{border:2px solid var(--borda); border-radius:var(--raio); padding:12px; cursor:pointer}
+.alternativa:hover{border-color:var(--azul)}
+.alternativa.selecionada{border-color:var(--azul); background:var(--azul-claro)}
+.alternativa h3{font-size:13px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center}
+.alternativa dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; font-size:12px}
+.alternativa dt{color:var(--texto-fraco)}
+.alternativa dd{margin:0; text-align:right; font-weight:600}
+
+.item-historico{
+  border:1px solid var(--borda); border-radius:8px; padding:10px 12px; margin-bottom:8px;
+  display:flex; gap:10px; align-items:center;
+}
+.item-historico .info{flex:1; min-width:0}
+.item-historico .rota{font-weight:600; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.item-historico .meta{font-size:11px; color:var(--texto-fraco)}
+
+.mensagem{padding:12px 14px; border-radius:8px; margin-bottom:12px; font-size:13px}
+.mensagem.erro{background:var(--vermelho-claro); color:#991b1b; border:1px solid #fecaca}
+.mensagem.aviso{background:var(--amarelo-claro); color:#92400e; border:1px solid #fde68a}
+.mensagem.info{background:var(--azul-claro); color:var(--azul-escuro); border:1px solid #bfdbfe}
+.mensagem strong{display:block; margin-bottom:3px}
+.mensagem ul{margin:6px 0 0; padding-left:18px}
+
+.vazio{text-align:center; padding:36px 20px; color:var(--texto-fraco)}
+.vazio .icone{font-size:34px; margin-bottom:8px}
+
+/* Carregando */
+.carregando{display:flex; align-items:center; justify-content:center; gap:10px; padding:36px; color:var(--texto-fraco)}
+.girando{
+  width:20px; height:20px; border:2px solid var(--borda); border-top-color:var(--azul);
+  border-radius:50%; animation:girar .7s linear infinite;
+}
+@keyframes girar{to{transform:rotate(360deg)}}
+
+/* ==========================================================================
+   8. Modal de configuração
+   ========================================================================== */
+.fundo-modal{
+  position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:1000;
+  display:none; align-items:center; justify-content:center; padding:16px;
+}
+.fundo-modal.aberto{display:flex}
+.modal{background:var(--branco); border-radius:12px; width:100%; max-width:480px; max-height:90vh; overflow:auto}
+.modal header{position:static; border-radius:12px 12px 0 0}
+.modal .corpo{padding:16px}
+.modal .rodape{padding:12px 16px; border-top:1px solid var(--borda); display:flex; gap:8px; justify-content:flex-end}
+code{background:var(--fundo); padding:1px 5px; border-radius:4px; font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Q</div>
+  <h1>Roteirizador QualP</h1>
+  <span class="selo">API v4</span>
+  <div class="espaco"></div>
+  <span id="selo-conexao" class="selo">—</span>
+  <button class="btn btn-pequeno" id="btn-config">⚙ Configurações</button>
+</header>
+
+<main>
+  <!-- ====================== COLUNA ESQUERDA: FORMULÁRIO ====================== -->
+  <aside>
+    <div class="cartao">
+      <h2>📍 Rota</h2>
+      <div class="conteudo">
+        <div id="lista-paradas"></div>
+        <button class="btn btn-pequeno" id="btn-add-parada" style="width:100%">+ Adicionar parada</button>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <h2>🚛 Veículo</h2>
+      <div class="conteudo">
+        <div class="linha">
+          <div class="campo">
+            <label for="veiculo-tipo">Tipo</label>
+            <select id="veiculo-tipo">
+              <option value="truck">Caminhão</option>
+              <option value="car">Carro</option>
+              <option value="bus">Ônibus</option>
+              <option value="motorcycle">Moto</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="veiculo-eixos">Nº de eixos</label>
+            <select id="veiculo-eixos"></select>
+          </div>
+        </div>
+        <div class="linha">
+          <div class="campo">
+            <label for="consumo">Consumo (km/l)</label>
+            <input type="number" id="consumo" value="2.5" step="0.1" min="0.1">
+          </div>
+          <div class="campo">
+            <label for="preco-combustivel">Preço combustível (R$/l)</label>
+            <input type="number" id="preco-combustivel" value="6.20" step="0.01" min="0">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="velocidade">Velocidade máxima (km/h)</label>
+          <input type="number" id="velocidade" value="90" min="10" max="252">
+        </div>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <h2>⚙ Opções da rota</h2>
+      <div class="conteudo">
+        <div class="campo">
+          <label for="tipo-rota">Tipo de rota</label>
+          <select id="tipo-rota">
+            <option value="efficient">Mais eficiente (equilíbrio tempo/distância)</option>
+            <option value="shortest">Mais curta em distância</option>
+            <option value="avoid_tolls">Evitar pedágios</option>
+          </select>
+        </div>
+        <div class="linha">
+          <div class="campo">
+            <label for="alternativas">Rotas alternativas</label>
+            <select id="alternativas">
+              <option value="0">Nenhuma</option>
+              <option value="1">1 alternativa</option>
+              <option value="2" selected>2 alternativas</option>
+              <option value="3">3 alternativas</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="data-pedagio">Pedágio na data</label>
+            <input type="date" id="data-pedagio">
+            <div class="ajuda">Vazio = preços de hoje</div>
+          </div>
+        </div>
+        <div class="check">
+          <input type="checkbox" id="calcular-volta">
+          <label for="calcular-volta">Calcular também a volta</label>
+        </div>
+
+        <details class="avancado">
+          <summary>Opções avançadas</summary>
+          <div class="check">
+            <input type="checkbox" id="rota-otimizada">
+            <label for="rota-otimizada">Otimizar ordem das paradas <span class="tag">Gold</span></label>
+          </div>
+          <div class="check">
+            <input type="checkbox" id="evitar-locais">
+            <label for="evitar-locais">Evitar locais cadastrados <span class="tag">Gold</span></label>
+          </div>
+          <div class="check">
+            <input type="checkbox" id="mostrar-rotograma">
+            <label for="mostrar-rotograma">Retornar rotograma <span class="tag">Silver/Gold</span></label>
+          </div>
+          <div class="check">
+            <input type="checkbox" id="mostrar-ufs">
+            <label for="mostrar-ufs">Retornar UFs percorridas <span class="tag">Silver/Gold</span></label>
+          </div>
+          <div class="campo" style="margin-top:10px">
+            <label for="tolerancia">Tolerância dos pontos (metros)</label>
+            <input type="number" id="tolerancia" value="100" min="1">
+            <div class="ajuda">Margem entre o endereço e a via. Recomendado: 100 m.
+              Ignorada quando o tipo de rota é "Evitar pedágios".</div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <h2>📋 Tabela frete ANTT</h2>
+      <div class="conteudo">
+        <div class="campo">
+          <label for="frete-carga">Tipo de carga</label>
+          <select id="frete-carga">
+            <option value="geral">Carga Geral</option>
+            <option value="granel_solido">Granel sólido</option>
+            <option value="granel_liquido">Granel líquido</option>
+            <option value="frigorificada">Frigorificada</option>
+            <option value="conteineirizada">Conteinerizada</option>
+            <option value="neogranel">Neogranel</option>
+            <option value="granel_pressurizada">Granel pressurizada</option>
+            <option value="perigosa_geral">Perigosa — carga geral</option>
+            <option value="perigosa_granel_solido">Perigosa — granel sólido</option>
+            <option value="perigosa_granel_liquido">Perigosa — granel líquido</option>
+            <option value="perigosa_frigorificada">Perigosa — frigorificada</option>
+            <option value="perigosa_conteineirizada">Perigosa — conteinerizada</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="frete-tabela">Tabela (tipo de contratação)</label>
+          <select id="frete-tabela">
+            <option value="A">A — Cavalo e carreta do contratado</option>
+            <option value="B">B — Somente carreta do contratante</option>
+            <option value="C">C — Alto desempenho, cavalo e carreta</option>
+            <option value="D">D — Alto desempenho, carreta do contratante</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="frete-data">Data retroativa da resolução</label>
+          <input type="date" id="frete-data">
+          <div class="ajuda">Vazio = resolução vigente hoje</div>
+        </div>
+        <div class="check">
+          <input type="checkbox" id="frete-retorno-vazio">
+          <label for="frete-retorno-vazio">Considerar retorno vazio</label>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primario" id="btn-calcular">Calcular rota</button>
+  </aside>
+
+  <!-- ====================== COLUNA DIREITA: RESULTADOS ====================== -->
+  <section>
+    <div id="mensagens"></div>
+
+    <div id="resumo" class="resumo" hidden></div>
+
+    <div class="cartao">
+      <div id="mapa"></div>
+      <div class="legenda-mapa">
+        <span><i style="background:#059669"></i> Origem</span>
+        <span><i style="background:#1d4ed8"></i> Parada</span>
+        <span><i style="background:#dc2626"></i> Destino</span>
+        <span><i style="background:#ea580c"></i> Pedágio</span>
+        <span><i style="background:#7c3aed"></i> Balança</span>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <div class="abas" id="abas">
+        <button data-aba="pedagios" class="ativa">Pedágios</button>
+        <button data-aba="frete">Tabela frete</button>
+        <button data-aba="alternativas">Alternativas</button>
+        <button data-aba="balancas">Balanças</button>
+        <button data-aba="rotograma">Rotograma</button>
+        <button data-aba="historico">Histórico</button>
+      </div>
+
+      <div class="painel-aba ativo" data-painel="pedagios">
+        <div class="vazio"><div class="icone">🛣</div>Calcule uma rota para ver as praças de pedágio.</div>
+      </div>
+      <div class="painel-aba" data-painel="frete">
+        <div class="vazio"><div class="icone">📋</div>Calcule uma rota para consultar a tabela ANTT.</div>
+      </div>
+      <div class="painel-aba" data-painel="alternativas">
+        <div class="vazio"><div class="icone">🔀</div>Nenhuma rota alternativa carregada.</div>
+      </div>
+      <div class="painel-aba" data-painel="balancas">
+        <div class="vazio"><div class="icone">⚖</div>Nenhuma balança carregada.</div>
+      </div>
+      <div class="painel-aba" data-painel="rotograma">
+        <div class="vazio"><div class="icone">🧭</div>Ative "Retornar rotograma" nas opções avançadas.</div>
+      </div>
+      <div class="painel-aba" data-painel="historico"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ====================== MODAL DE CONFIGURAÇÃO ====================== -->
+<div class="fundo-modal" id="modal-config">
+  <div class="modal">
+    <header>
+      <h1 style="font-size:15px">⚙ Configurações</h1>
+      <div class="espaco"></div>
+      <button class="btn btn-pequeno" id="btn-fechar-config">✕</button>
+    </header>
+    <div class="corpo">
+      <div class="campo">
+        <label for="campo-token">Access-Token da QualP</label>
+        <input type="text" id="campo-token" placeholder="Cole aqui o seu token" autocomplete="off">
+        <div class="ajuda">
+          Enviado no cabeçalho <code>Access-Token</code>. Fica salvo apenas no
+          <code>localStorage</code> deste navegador — nunca é enviado para outro lugar
+          além da API da QualP (ou do seu proxy local).
+        </div>
+      </div>
+      <div class="campo">
+        <label for="campo-modo">Como chamar a API</label>
+        <select id="campo-modo">
+          <option value="auto">Automático — tenta direto e cai para o proxy se der CORS</option>
+          <option value="direto">Sempre direto do navegador</option>
+          <option value="proxy">Sempre pelo proxy local</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="campo-proxy">URL do proxy</label>
+        <input type="text" id="campo-proxy" placeholder="http://localhost:3000">
+        <div class="ajuda">Use o <code>server.js</code> incluído no projeto (<code>npm start</code>).</div>
+      </div>
+      <div class="mensagem info">
+        <strong>Onde consigo o token?</strong>
+        Acesse <code>qualp.com.br</code> → painel da sua conta → área de API/Integrações.
+        O token é pessoal e cada consulta consome créditos do seu plano.
+      </div>
+    </div>
+    <div class="rodape">
+      <button class="btn" id="btn-limpar-token">Apagar token</button>
+      <button class="btn btn-primario" style="width:auto" id="btn-salvar-config">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ============================================================================
+   BLOCO 1 — CONSTANTES E ESTADO
+   Endpoints conforme a especificação OpenAPI oficial da QualP (api-docs.json).
+   ========================================================================== */
+const API_BASE   = 'https://api.qualp.com.br';
+const EP_ROTAS   = '/rotas/v4';                       // POST — cálculo de rota
+const EP_FRETE   = '/tabela-frete/v1';                // POST — frete mínimo ANTT
+const EP_RESOLU  = '/tabela-frete/v1/antt-resolution';// POST — resolução vigente
+
+const CHAVE_TOKEN     = 'qualp_token';
+const CHAVE_MODO      = 'qualp_modo';
+const CHAVE_PROXY     = 'qualp_proxy';
+const CHAVE_HISTORICO = 'qualp_historico';
+
+// Estado da aplicação em memória
+const estado = {
+  rotas: [],          // todas as rotas devolvidas (principal + alternativas)
+  indiceRota: 0,      // qual delas está sendo exibida
+  ultimoCorpo: null,  // corpo da última requisição (para reexecutar do histórico)
+  proxyEmUso: false,  // o fallback de CORS já foi acionado nesta sessão?
+};
+
+// Formatadores pt-BR
+const fmtBRL = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' });
+const fmtNum = new Intl.NumberFormat('pt-BR', { maximumFractionDigits:2 });
+
+/* ============================================================================
+   BLOCO 2 — UTILITÁRIOS
+   ========================================================================== */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+/** Converte segundos em "4h 35min" (a API também devolve `duracao.texto`). */
+function formatarDuracao(segundos){
+  if (!Number.isFinite(segundos)) return '—';
+  const h = Math.floor(segundos/3600);
+  const m = Math.round((segundos%3600)/60);
+  return h > 0 ? `${h}h ${String(m).padStart(2,'0')}min` : `${m}min`;
+}
+
+/** Data do <input type="date"> (aaaa-mm-dd) para dd/mm/aaaa, formato do config.tolls. */
+function paraDataBR(iso){
+  if (!iso) return null;
+  const [a,m,d] = iso.split('-');
+  return `${d}/${m}/${a}`;
+}
+
+/** Escapa texto vindo da API antes de injetar no HTML. */
+function esc(v){
+  return String(v ?? '').replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+  ));
+}
+
+/* ============================================================================
+   BLOCO 3 — CONFIGURAÇÃO (token, modo de chamada, proxy) EM localStorage
+   O token nunca é embutido no código: é digitado pelo usuário e guardado aqui.
+   ========================================================================== */
+const config = {
+  get token(){ return localStorage.getItem(CHAVE_TOKEN) || ''; },
+  set token(v){ v ? localStorage.setItem(CHAVE_TOKEN, v) : localStorage.removeItem(CHAVE_TOKEN); },
+  get modo(){ return localStorage.getItem(CHAVE_MODO) || 'auto'; },
+  set modo(v){ localStorage.setItem(CHAVE_MODO, v); },
+  get proxy(){ return localStorage.getItem(CHAVE_PROXY) || 'http://localhost:3000'; },
+  set proxy(v){ localStorage.setItem(CHAVE_PROXY, v); },
+};
+
+function atualizarSeloConexao(){
+  const selo = $('#selo-conexao');
+  if (!config.token){
+    selo.className = 'selo alerta';
+    selo.textContent = 'Sem token';
+  } else if (estado.proxyEmUso){
+    selo.className = 'selo ok';
+    selo.textContent = 'Via proxy';
+  } else {
+    selo.className = 'selo ok';
+    selo.textContent = 'Token salvo';
+  }
+}
+
+/* ============================================================================
+   BLOCO 4 — CAMADA DE COMUNICAÇÃO COM A API
+   Faz o POST, trata os códigos de erro documentados (401/413/422/500/503) e,
+   quando o navegador bloqueia por CORS, repete a chamada através do proxy.
+   ========================================================================== */
+
+/** Erro com mensagem já amigável para exibir na tela. */
+class ErroAPI extends Error {
+  constructor(mensagem, detalhes){ super(mensagem); this.detalhes = detalhes || []; }
+}
+
+/** Executa um POST em uma URL base (API real ou proxy). */
+async function postar(base, caminho, corpo){
+  const resposta = await fetch(base + caminho, {
+    method: 'POST',
+    headers: {
+      'Access-Token' : config.token,   // autenticação exigida pela QualP
+      'Content-Type' : 'application/json',
+      'Accept'       : 'application/json',
+    },
+    body: JSON.stringify(corpo),
+  });
+
+  // A resposta pode não ser JSON em erros de infraestrutura (502/503, HTML de proxy…)
+  const texto = await resposta.text();
+  let dados = null;
+  try { dados = texto ? JSON.parse(texto) : null; } catch { /* mantém null */ }
+
+  if (!resposta.ok) throw traduzirErro(resposta.status, dados, texto);
+  return dados;
+}
+
+/**
+ * Traduz os erros documentados na spec para mensagens em português.
+ *  401 → { name, code, message, status }
+ *  422 → { message, type, status }  ou  { message, errors: { campo: [msgs] } }
+ */
+function traduzirErro(status, dados, texto){
+  const detalhes = [];
+
+  // Erro de validação por campo (422 "Erro de validação")
+  if (dados && dados.errors && typeof dados.errors === 'object'){
+    for (const [campo, msgs] of Object.entries(dados.errors)){
+      detalhes.push(`${campo}: ${[].concat(msgs).join(', ')}`);
+    }
+  } else if (dados && dados.message){
+    detalhes.push(dados.message);
+  } else if (texto && texto.length < 300){
+    detalhes.push(texto);
+  }
+
+  let mensagem;
+  switch (status){
+    case 401:
+      mensagem = 'Não autorizado. O token pode estar inválido/ausente, a conta pode estar '
+               + 'sem créditos, inativa ou com o plano expirado.';
+      break;
+    case 413:
+      mensagem = 'A requisição ficou grande demais. Reduza o número de paradas.';
+      break;
+    case 422:
+      mensagem = 'A QualP não conseguiu processar os dados enviados. Normalmente é um '
+               + 'endereço/CEP não encontrado, configuração de eixos inválida ou '
+               + 'impossibilidade de traçar a rota.';
+      break;
+    case 500:
+      mensagem = 'Erro interno na API da QualP. Tente novamente em instantes.';
+      break;
+    case 503:
+      mensagem = 'A API da QualP está em manutenção no momento.';
+      break;
+    default:
+      mensagem = `A API respondeu com o código HTTP ${status}.`;
+  }
+  return new ErroAPI(mensagem, detalhes);
+}
+
+/**
+ * Ponto único de chamada da API.
+ * Estratégia de CORS: o navegador rejeita requisições bloqueadas com um TypeError
+ * (não há status HTTP). Nesse caso, no modo "auto", tentamos de novo pelo proxy.
+ */
+async function chamarAPI(caminho, corpo){
+  if (!config.token) throw new ErroAPI('Configure o seu Access-Token antes de consultar a API.');
+
+  const usarProxyDireto = config.modo === 'proxy' || estado.proxyEmUso;
+  if (usarProxyDireto) return postar(config.proxy.replace(/\/$/,'') + '/api', caminho, corpo);
+
+  try {
+    return await postar(API_BASE, caminho, corpo);
+  } catch (e) {
+    // ErroAPI = a API respondeu (mesmo que com erro): não é problema de CORS.
+    if (e instanceof ErroAPI) throw e;
+    if (config.modo === 'direto'){
+      throw new ErroAPI(
+        'Não foi possível falar com a API direto do navegador (bloqueio de CORS ou falta de rede).',
+        ['Suba o proxy incluído no projeto com `npm start` e mude o modo para "Automático" ou "Sempre pelo proxy".']
+      );
+    }
+    // Modo automático: tenta o proxy local
+    try {
+      const dados = await postar(config.proxy.replace(/\/$/,'') + '/api', caminho, corpo);
+      estado.proxyEmUso = true;      // memoriza para as próximas chamadas da sessão
+      atualizarSeloConexao();
+      return dados;
+    } catch (e2) {
+      if (e2 instanceof ErroAPI) throw e2;
+      throw new ErroAPI(
+        'A chamada direta foi bloqueada por CORS e o proxy local não respondeu.',
+        [`Proxy testado: ${config.proxy}`, 'Rode `npm install && npm start` na pasta do projeto e tente de novo.']
+      );
+    }
+  }
+}
+
+/* ============================================================================
+   BLOCO 5 — MONTAGEM DO CORPO DA REQUISIÇÃO /rotas/v4
+   Campos exatamente como no schema RouteRequest da spec oficial.
+   ========================================================================== */
+function montarCorpoRota(){
+  const locais = $$('#lista-paradas input').map(i => i.value.trim()).filter(Boolean);
+  if (locais.length < 2) throw new ErroAPI('Informe pelo menos a origem e um destino.');
+
+  const tipoRota   = $('#tipo-rota').value;
+  const tolerancia = parseInt($('#tolerancia').value, 10);
+  const eixos      = $('#veiculo-eixos').value;
+
+  // Opção 2 do schema: locais com tolerância (margem em metros até a via).
+  // A spec avisa que `tolerance` é ignorada quando type_route = avoid_tolls.
+  const locations = (tipoRota !== 'avoid_tolls' && tolerancia > 0)
+    ? locais.map(l => ({ location: l, tolerance: tolerancia }))
+    : locais;
+
+  const corpo = {
+    locations,
+    config: {
+      route: {
+        type_route        : tipoRota,
+        calculate_return  : $('#calcular-volta').checked,
+        alternative_routes: parseInt($('#alternativas').value, 10),
+        optimized_route   : $('#rota-otimizada').checked,
+        avoid_locations   : $('#evitar-locais').checked,
+      },
+      vehicle: {
+        type     : $('#veiculo-tipo').value,
+        axis     : eixos === 'all' ? 'all' : parseInt(eixos, 10),
+        top_speed: parseInt($('#velocidade').value, 10) || 90,
+      },
+      freight_table: {
+        category    : $('#frete-tabela').value,   // A, B, C ou D
+        freight_load: $('#frete-carga').value,    // tipo de carga ANTT
+        axis        : eixos === 'all' ? 'all' : String(eixos),
+      },
+      fuel_consumption: {
+        fuel_price: parseFloat($('#preco-combustivel').value) || 0,
+        km_fuel   : parseFloat($('#consumo').value) || 0,
+      },
+    },
+    show: {
+      tolls               : true,
+      freight_table       : true,
+      fuel_consumption    : true,
+      truck_scales        : true,
+      polyline            : true,
+      simplified_polyline : true,
+      link_to_qualp       : true,
+      ufs                 : $('#mostrar-ufs').checked,
+      maneuvers           : $('#mostrar-rotograma').checked ? 'full' : 'false',
+    },
+  };
+
+  // Data retroativa de pedágio — a spec exige dd/mm/aaaa neste endpoint
+  const dataPedagio = paraDataBR($('#data-pedagio').value);
+  if (dataPedagio) corpo.config.tolls = { retroactive_date: dataPedagio };
+
+  return corpo;
+}
+
+/* ============================================================================
+   BLOCO 6 — CÁLCULO DA ROTA (fluxo principal)
+   ========================================================================== */
+async function calcularRota(corpoPronto){
+  const botao = $('#btn-calcular');
+  limparMensagens();
+
+  let corpo;
+  try {
+    corpo = corpoPronto || montarCorpoRota();
+  } catch (e) {
+    return mostrarErro(e);
+  }
+
+  botao.disabled = true;
+  botao.textContent = 'Calculando…';
+  mostrarCarregando();
+
+  try {
+    const dados = await chamarAPI(EP_ROTAS, corpo);
+
+    // Quando alternative_routes > 0 a resposta traz o array `rotas`
+    // (índice 0 = principal). Sem alternativas, o próprio objeto é a rota.
+    estado.rotas = Array.isArray(dados?.rotas) && dados.rotas.length ? dados.rotas : [dados];
+    estado.indiceRota = 0;
+    estado.ultimoCorpo = corpo;
+
+    limparMensagens();
+    exibirRota(0);
+    renderizarAlternativas();
+    salvarNoHistorico(corpo, estado.rotas[0]);
+    calcularFreteANTT();               // consulta o frete mínimo em paralelo ao resultado
+  } catch (e) {
+    mostrarErro(e);
+    limparPaineis();
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'Calcular rota';
+  }
+}
+
+/* ============================================================================
+   BLOCO 7 — LEITURA DA RESPOSTA
+   Chaves em português, conforme o schema RouteResponse.
+   ========================================================================== */
+
+/**
+ * Valor da praça para o número de eixos escolhido.
+ * `tarifa` é um objeto { "<eixos>": valor } — ex.: { "3": 13.5 }.
+ * Se o eixo pedido não existir, usa o primeiro valor disponível.
+ */
+function valorPedagio(pedagio, eixos, comTag=false){
+  const tabela = (comTag ? pedagio.tarifa_tag : pedagio.tarifa) || {};
+  const direto = tabela[String(eixos)];
+  if (Number.isFinite(direto)) return direto;
+  const valores = Object.values(tabela).filter(Number.isFinite);
+  return valores.length ? valores[0] : null;
+}
+
+/** Soma das praças de pedágio da rota para os eixos selecionados. */
+function totalPedagios(rota, eixos){
+  return (rota.pedagios || []).reduce((s,p) => s + (valorPedagio(p, eixos) || 0), 0);
+}
+
+/** Litros consumidos: usa `consumo_combustivel` da API e cai para o cálculo local. */
+function litrosConsumidos(rota, kmPorLitro){
+  if (Number.isFinite(rota.consumo_combustivel)) return rota.consumo_combustivel;
+  const km = rota?.distancia?.valor;
+  return (Number.isFinite(km) && kmPorLitro > 0) ? km / kmPorLitro : null;
+}
+
+/* ============================================================================
+   BLOCO 8 — RENDERIZAÇÃO DO RESUMO
+   ========================================================================== */
+function exibirRota(indice){
+  const rota  = estado.rotas[indice];
+  if (!rota) return;
+  estado.indiceRota = indice;
+
+  const eixos     = $('#veiculo-eixos').value;
+  const preco     = parseFloat($('#preco-combustivel').value) || 0;
+  const kmPorL    = parseFloat($('#consumo').value) || 0;
+
+  const km        = rota?.distancia?.valor ?? null;
+  const segundos  = rota?.duracao?.valor ?? null;
+  const pedagio   = totalPedagios(rota, eixos);
+  const litros    = litrosConsumidos(rota, kmPorL);
+  const combust   = litros != null ? litros * preco : null;
+  const total     = pedagio + (combust || 0);
+
+  const cartao = (rotulo, valor, extra, destaque) => `
+    <div class="metrica${destaque ? ' destaque' : ''}">
+      <div class="rotulo">${rotulo}</div>
+      <div class="valor">${valor}</div>
+      ${extra ? `<div class="extra">${extra}</div>` : ''}
+    </div>`;
+
+  const naoPav = rota?.distancia_nao_pavimentada?.percentual_valor;
+
+  $('#resumo').hidden = false;
+  $('#resumo').innerHTML =
+    cartao('Distância', km != null ? `${fmtNum.format(km)} km` : '—',
+           naoPav ? `${fmtNum.format(naoPav)}% não pavimentada` : (rota?.distancia?.texto || '')) +
+    cartao('Tempo estimado', formatarDuracao(segundos), rota?.duracao?.texto || '') +
+    cartao('Pedágios', fmtBRL.format(pedagio),
+           `${(rota.pedagios || []).length} praça(s) · ${eixos === 'all' ? 'todos os eixos' : eixos + ' eixos'}`) +
+    cartao('Combustível', combust != null ? fmtBRL.format(combust) : '—',
+           litros != null ? `${fmtNum.format(litros)} L a ${fmtBRL.format(preco)}/L` : '') +
+    cartao('Custo total', fmtBRL.format(total), 'pedágio + combustível', true);
+
+  renderizarPedagios(rota, eixos);
+  renderizarBalancas(rota);
+  renderizarRotograma(rota);
+  desenharMapa(rota);
+  $$('.alternativa').forEach((el,i) => el.classList.toggle('selecionada', i === indice));
+
+  // Link para o portal da QualP, quando a API devolve
+  if (rota.link_site_qualp){
+    mostrarMensagem('info',
+      'Rota calculada.',
+      [`<a href="${esc(rota.link_site_qualp)}" target="_blank" rel="noopener">Abrir esta rota no portal da QualP</a>`],
+      true);
+  }
+}
+
+/* ============================================================================
+   BLOCO 9 — TABELA DE PEDÁGIOS
+   ========================================================================== */
+function renderizarPedagios(rota, eixos){
+  const painel  = $('[data-painel="pedagios"]');
+  const lista   = rota.pedagios || [];
+
+  if (!lista.length){
+    painel.innerHTML = `<div class="vazio"><div class="icone">🎉</div>Nenhuma praça de pedágio nesta rota.</div>`;
+    return;
+  }
+
+  const temTag = lista.some(p => valorPedagio(p, eixos, true) != null);
+  let soma = 0, somaTag = 0;
+
+  const linhas = lista.map(p => {
+    const v    = valorPedagio(p, eixos);
+    const vTag = valorPedagio(p, eixos, true);
+    soma    += v || 0;
+    somaTag += (vTag != null ? vTag : (v || 0));
+
+    const marcas = [
+      p.is_ferry ? '<span class="tag">balsa</span>' : '',
+      p.is_free_flow ? '<span class="tag">free flow</span>' : '',
+      p.special_toll ? '<span class="tag">especial</span>' : '',
+    ].join('');
+
+    return `<tr>
+      <td>${esc(p.nome)}${marcas}</td>
+      <td>${esc(p.concessionaria)}</td>
+      <td>${esc(p.rodovia)}${p.km ? ' · km ' + esc(p.km) : ''}</td>
+      <td>${esc(p.municipio)}${p.uf ? '/' + esc(p.uf) : ''}</td>
+      <td class="num">${v != null ? fmtBRL.format(v) : '—'}</td>
+      ${temTag ? `<td class="num">${vTag != null ? fmtBRL.format(vTag) : '—'}</td>` : ''}
+    </tr>`;
+  }).join('');
+
+  painel.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px; flex-wrap:wrap">
+      <div><strong>${lista.length}</strong> praça(s) · tarifas para
+        <strong>${eixos === 'all' ? 'todos os eixos' : eixos + ' eixos'}</strong></div>
+      <button class="btn btn-pequeno" id="btn-csv">⬇ Exportar CSV</button>
+    </div>
+    <div class="tabela-rolagem">
+      <table>
+        <thead><tr>
+          <th>Praça</th><th>Concessionária</th><th>Rodovia</th><th>Município</th>
+          <th class="num">Tarifa</th>${temTag ? '<th class="num">Com tag</th>' : ''}
+        </tr></thead>
+        <tbody>${linhas}</tbody>
+        <tfoot><tr>
+          <td colspan="4">Total</td>
+          <td class="num">${fmtBRL.format(soma)}</td>
+          ${temTag ? `<td class="num">${fmtBRL.format(somaTag)}</td>` : ''}
+        </tr></tfoot>
+      </table>
+    </div>
+    ${rota.pedagio_data_retroativa
+      ? `<div class="ajuda" style="margin-top:8px">Preços referentes a ${esc(rota.pedagio_data_retroativa)}.</div>` : ''}`;
+
+  $('#btn-csv').addEventListener('click', exportarCSV);
+}
+
+/* ============================================================================
+   BLOCO 10 — BALANÇAS E ROTOGRAMA
+   ========================================================================== */
+function renderizarBalancas(rota){
+  const painel = $('[data-painel="balancas"]');
+  const lista  = rota.balancas || [];
+  if (!lista.length){
+    painel.innerHTML = `<div class="vazio"><div class="icone">⚖</div>Nenhuma balança de pesagem nesta rota.</div>`;
+    return;
+  }
+  painel.innerHTML = `
+    <div class="tabela-rolagem"><table>
+      <thead><tr><th>Balança</th><th>Rodovia</th><th>UF</th><th>Km</th><th>Sentido</th><th>Concessionária</th></tr></thead>
+      <tbody>${lista.map(b => `<tr>
+        <td>${esc(b.nome)}</td><td>${esc(b.rodovia)}</td><td>${esc(b.uf)}</td>
+        <td>${esc(b.km)}</td><td>${esc(b.sentido)}</td><td>${esc(b.concessionaria)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+function renderizarRotograma(rota){
+  const painel = $('[data-painel="rotograma"]');
+  const lista  = rota.rotograma || [];
+  if (!lista.length){
+    painel.innerHTML = `<div class="vazio"><div class="icone">🧭</div>
+      Ative "Retornar rotograma" nas opções avançadas e recalcule.
+      <div class="ajuda" style="margin-top:6px">Disponível nos planos Silver e Gold.</div></div>`;
+    return;
+  }
+  painel.innerHTML = `<ol style="padding-left:20px; margin:0">${
+    lista.map(p => `<li style="margin-bottom:6px">${esc(p.instrucao ?? p)}</li>`).join('')
+  }</ol>`;
+}
+
+/* ============================================================================
+   BLOCO 11 — ROTAS ALTERNATIVAS (comparação lado a lado)
+   ========================================================================== */
+function renderizarAlternativas(){
+  const painel = $('[data-painel="alternativas"]');
+  if (estado.rotas.length < 2){
+    painel.innerHTML = `<div class="vazio"><div class="icone">🔀</div>
+      A API não devolveu rotas alternativas para este trajeto.
+      <div class="ajuda" style="margin-top:6px">
+        O roteirizador tenta buscar o número pedido, mas nem sempre existem caminhos distintos.
+      </div></div>`;
+    return;
+  }
+
+  const eixos = $('#veiculo-eixos').value;
+  const preco = parseFloat($('#preco-combustivel').value) || 0;
+  const kmL   = parseFloat($('#consumo').value) || 0;
+
+  painel.innerHTML = `<div class="alternativas">${estado.rotas.map((r,i) => {
+    const pedagio = totalPedagios(r, eixos);
+    const litros  = litrosConsumidos(r, kmL);
+    const comb    = litros != null ? litros * preco : 0;
+    return `<div class="alternativa${i === estado.indiceRota ? ' selecionada' : ''}" data-indice="${i}">
+      <h3>${i === 0 ? 'Rota principal' : 'Alternativa ' + i}
+        ${i === estado.indiceRota ? '<span class="selo ok">exibindo</span>' : ''}</h3>
+      <dl>
+        <dt>Distância</dt><dd>${fmtNum.format(r?.distancia?.valor ?? 0)} km</dd>
+        <dt>Tempo</dt><dd>${formatarDuracao(r?.duracao?.valor)}</dd>
+        <dt>Pedágios</dt><dd>${fmtBRL.format(pedagio)}</dd>
+        <dt>Combustível</dt><dd>${fmtBRL.format(comb)}</dd>
+        <dt>Total</dt><dd>${fmtBRL.format(pedagio + comb)}</dd>
+      </dl>
+    </div>`;
+  }).join('')}</div>`;
+
+  $$('.alternativa', painel).forEach(el => {
+    el.addEventListener('click', () => exibirRota(parseInt(el.dataset.indice, 10)));
+  });
+}
+
+/* ============================================================================
+   BLOCO 12 — TABELA FRETE ANTT
+   Usa o endpoint dedicado /tabela-frete/v1, que aceita data retroativa (Y-m-d)
+   e devolve freight_cost, load_unload_cost e a resolução aplicada.
+   ========================================================================== */
+async function calcularFreteANTT(){
+  const painel = $('[data-painel="frete"]');
+  const rota   = estado.rotas[estado.indiceRota];
+  const km     = rota?.distancia?.valor;
+  if (!Number.isFinite(km)) return;
+
+  // A tabela ANTT só existe de 2 a 9 eixos
+  const eixosSel = $('#veiculo-eixos').value;
+  const eixos    = Math.min(9, Math.max(2, parseInt(eixosSel, 10) || 2));
+
+  painel.innerHTML = `<div class="carregando"><div class="girando"></div>Consultando a tabela ANTT…</div>`;
+
+  const corpo = {
+    distance       : Number(km.toFixed(2)),
+    axis           : eixos,
+    freight_type   : $('#frete-tabela').value,
+    load_type      : $('#frete-carga').value,
+    is_empty_return: $('#frete-retorno-vazio').checked,
+  };
+  const data = $('#frete-data').value;          // este endpoint usa Y-m-d
+  if (data) corpo.retroactive_date = data;
+
+  try {
+    const r   = await chamarAPI(EP_FRETE, corpo);
+    const res = r?.antt_resolution || {};
+    const frete = r?.data?.freight_cost;
+    const cd    = r?.data?.load_unload_cost;
+
+    painel.innerHTML = `
+      <div class="resumo" style="margin-bottom:14px">
+        <div class="metrica destaque">
+          <div class="rotulo">Frete mínimo</div>
+          <div class="valor">${Number.isFinite(frete) ? fmtBRL.format(frete) : '—'}</div>
+          <div class="extra">${fmtNum.format(km)} km · ${eixos} eixos</div>
+        </div>
+        <div class="metrica">
+          <div class="rotulo">Carga e descarga (CC)</div>
+          <div class="valor">${Number.isFinite(cd) ? fmtBRL.format(cd) : '—'}</div>
+        </div>
+        <div class="metrica">
+          <div class="rotulo">Frete + CC</div>
+          <div class="valor">${Number.isFinite(frete) && Number.isFinite(cd) ? fmtBRL.format(frete + cd) : '—'}</div>
+        </div>
+      </div>
+
+      <div class="tabela-rolagem"><table>
+        <tbody>
+          <tr><th>Tabela</th><td>${esc(corpo.freight_type)} — ${esc($('#frete-tabela').selectedOptions[0].textContent.split('—')[1] || '')}</td></tr>
+          <tr><th>Tipo de carga</th><td>${esc($('#frete-carga').selectedOptions[0].textContent)}</td></tr>
+          <tr><th>Retorno vazio</th><td>${corpo.is_empty_return ? 'Sim' : 'Não'}</td></tr>
+          <tr><th>Resolução ANTT</th><td>${esc(res.name || '—')}</td></tr>
+          <tr><th>Vigência</th><td>${esc(res.date || '—')}${res.end_date ? ' até ' + esc(res.end_date) : ' (em vigor)'}</td></tr>
+          ${res.url ? `<tr><th>Norma</th><td><a href="${esc(res.url)}" target="_blank" rel="noopener">Ver publicação oficial</a></td></tr>` : ''}
+        </tbody>
+      </table></div>
+
+      <div class="mensagem info" style="margin-top:14px">
+        <strong>Como ler estes valores</strong>
+        São pisos mínimos de referência da ANTT para o trecho, não uma cotação comercial.
+        A tabela aplicada é a vigente na data escolhida.
+      </div>`;
+  } catch (e) {
+    painel.innerHTML = `<div class="mensagem erro">
+      <strong>Não foi possível consultar a tabela de frete</strong>${esc(e.message)}
+      ${e.detalhes?.length ? `<ul>${e.detalhes.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+    </div>`;
+  }
+}
+
+/* ============================================================================
+   BLOCO 13 — MAPA (Leaflet + OpenStreetMap)
+   ========================================================================== */
+let mapa, camadaRota;
+
+function iniciarMapa(){
+  mapa = L.map('mapa').setView([-15.78, -47.93], 4);   // Brasil
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(mapa);
+  camadaRota = L.layerGroup().addTo(mapa);
+}
+
+/**
+ * Decodifica a polilinha codificada (algoritmo do Google).
+ * A spec da QualP indica precisão 6 para o roteirizador próprio/OSRM.
+ */
+function decodificarPolilinha(texto, precisao = 6){
+  const fator = Math.pow(10, precisao);
+  let indice = 0, lat = 0, lng = 0;
+  const pontos = [];
+  while (indice < texto.length){
+    let resultado = 0, deslocamento = 0, byte;
+    do { byte = texto.charCodeAt(indice++) - 63; resultado |= (byte & 0x1f) << deslocamento; deslocamento += 5; } while (byte >= 0x20);
+    lat += (resultado & 1) ? ~(resultado >> 1) : (resultado >> 1);
+    resultado = 0; deslocamento = 0;
+    do { byte = texto.charCodeAt(indice++) - 63; resultado |= (byte & 0x1f) << deslocamento; deslocamento += 5; } while (byte >= 0x20);
+    lng += (resultado & 1) ? ~(resultado >> 1) : (resultado >> 1);
+    pontos.push([lat / fator, lng / fator]);
+  }
+  return pontos;
+}
+
+/** Marcador redondo desenhado em CSS (evita depender de imagens externas). */
+function marcador(cor, rotulo, tamanho = 24){
+  return L.divIcon({
+    className: '',
+    html: `<div class="marcador" style="background:${cor}; width:${tamanho}px; height:${tamanho}px">${rotulo}</div>`,
+    iconSize: [tamanho, tamanho],
+    iconAnchor: [tamanho/2, tamanho/2],
+  });
+}
+
+/** Lê lat/lng de um objeto da API aceitando as variações de nome de campo. */
+function coordenadas(obj){
+  const lat = parseFloat(obj?.lat ?? obj?.latitude ?? obj?.y);
+  const lng = parseFloat(obj?.lng ?? obj?.lon ?? obj?.longitude ?? obj?.x);
+  return (Number.isFinite(lat) && Number.isFinite(lng)) ? [lat, lng] : null;
+}
+
+/** "-23.56287,-46.65469" → [lat, lng] */
+function coordenadasDeTexto(txt){
+  if (typeof txt !== 'string') return null;
+  const [a,b] = txt.split(',').map(v => parseFloat(v.trim()));
+  return (Number.isFinite(a) && Number.isFinite(b)) ? [a,b] : null;
+}
+
+function desenharMapa(rota){
+  camadaRota.clearLayers();
+  const limites = [];
+
+  // 1) Traçado da rota
+  const codificada = rota.polilinha_codificada || rota.polilinha_simplificada;
+  if (codificada){
+    const pontos = decodificarPolilinha(codificada, 6);
+    if (pontos.length > 1){
+      L.polyline(pontos, { color:'#1d4ed8', weight:5, opacity:.8 }).addTo(camadaRota);
+      limites.push(...pontos);
+    }
+  }
+
+  // 2) Origem e destino (a API devolve como texto "lat,lng")
+  const origem  = coordenadasDeTexto(rota.coordenada_inicio);
+  const destino = coordenadasDeTexto(rota.coordenada_fim);
+  if (origem){
+    L.marker(origem, { icon: marcador('#059669','A') })
+      .bindPopup(`<strong>Origem</strong><br>${esc(rota.endereco_inicio || '')}`).addTo(camadaRota);
+    limites.push(origem);
+  }
+  if (destino){
+    L.marker(destino, { icon: marcador('#dc2626','B') })
+      .bindPopup(`<strong>Destino</strong><br>${esc(rota.endereco_fim || '')}`).addTo(camadaRota);
+    limites.push(destino);
+  }
+
+  // 3) Paradas intermediárias (quando a resposta traz os trechos)
+  (rota.informacao_trechos || []).slice(1).forEach((t,i) => {
+    const c = coordenadas(t?.coordenadas?.origem);
+    if (!c) return;
+    L.marker(c, { icon: marcador('#1d4ed8', String(i+1), 22) })
+      .bindPopup(`<strong>Parada ${i+1}</strong><br>${esc(t.nome || '')}`).addTo(camadaRota);
+    limites.push(c);
+  });
+
+  // 4) Praças de pedágio — só quando a resposta trouxer coordenadas
+  const eixos = $('#veiculo-eixos').value;
+  (rota.pedagios || []).forEach(p => {
+    const c = coordenadas(p);
+    if (!c) return;
+    const v = valorPedagio(p, eixos);
+    L.circleMarker(c, { radius:6, color:'#fff', weight:2, fillColor:'#ea580c', fillOpacity:1 })
+      .bindPopup(`<strong>${esc(p.nome)}</strong><br>${esc(p.concessionaria || '')}<br>
+                  ${esc(p.rodovia || '')} km ${esc(p.km || '')}<br>
+                  <strong>${v != null ? fmtBRL.format(v) : 'valor indisponível'}</strong>`)
+      .addTo(camadaRota);
+    limites.push(c);
+  });
+
+  // 5) Balanças de pesagem
+  (rota.balancas || []).forEach(b => {
+    const c = coordenadas(b);
+    if (!c) return;
+    L.circleMarker(c, { radius:6, color:'#fff', weight:2, fillColor:'#7c3aed', fillOpacity:1 })
+      .bindPopup(`<strong>${esc(b.nome)}</strong><br>${esc(b.rodovia || '')} km ${esc(b.km || '')}<br>
+                  ${esc(b.sentido || '')}`)
+      .addTo(camadaRota);
+    limites.push(c);
+  });
+
+  if (limites.length) mapa.fitBounds(L.latLngBounds(limites), { padding:[30,30] });
+  setTimeout(() => mapa.invalidateSize(), 100);
+}
+
+/* ============================================================================
+   BLOCO 14 — HISTÓRICO EM localStorage
+   ========================================================================== */
+function lerHistorico(){
+  try { return JSON.parse(localStorage.getItem(CHAVE_HISTORICO)) || []; }
+  catch { return []; }
+}
+
+function salvarNoHistorico(corpo, rota){
+  const lista = lerHistorico();
+  const locais = (corpo.locations || []).map(l => typeof l === 'string' ? l : l.location);
+  lista.unshift({
+    quando   : new Date().toISOString(),
+    locais,
+    km       : rota?.distancia?.valor ?? null,
+    segundos : rota?.duracao?.valor ?? null,
+    pedagio  : totalPedagios(rota, $('#veiculo-eixos').value),
+    corpo,                      // permite reexecutar a consulta exatamente igual
+  });
+  localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(lista.slice(0, 15)));
+  renderizarHistorico();
+}
+
+function renderizarHistorico(){
+  const painel = $('[data-painel="historico"]');
+  const lista  = lerHistorico();
+
+  if (!lista.length){
+    painel.innerHTML = `<div class="vazio"><div class="icone">🕘</div>Nenhuma consulta salva ainda.</div>`;
+    return;
+  }
+
+  painel.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+      <div>${lista.length} consulta(s) salva(s) neste navegador</div>
+      <button class="btn btn-pequeno" id="btn-limpar-hist">Limpar histórico</button>
+    </div>
+    ${lista.map((h,i) => `
+      <div class="item-historico">
+        <div class="info">
+          <div class="rota">${esc(h.locais.join('  →  '))}</div>
+          <div class="meta">
+            ${new Date(h.quando).toLocaleString('pt-BR')} ·
+            ${h.km != null ? fmtNum.format(h.km) + ' km' : '—'} ·
+            ${formatarDuracao(h.segundos)} ·
+            pedágio ${fmtBRL.format(h.pedagio || 0)}
+          </div>
+        </div>
+        <button class="btn btn-pequeno" data-recarregar="${i}">Recarregar</button>
+      </div>`).join('')}`;
+
+  $('#btn-limpar-hist').addEventListener('click', () => {
+    localStorage.removeItem(CHAVE_HISTORICO);
+    renderizarHistorico();
+  });
+
+  $$('[data-recarregar]', painel).forEach(b => {
+    b.addEventListener('click', () => {
+      const h = lerHistorico()[parseInt(b.dataset.recarregar, 10)];
+      if (!h) return;
+      preencherFormulario(h.corpo);
+      calcularRota(h.corpo);
+      $('[data-aba="pedagios"]').click();
+    });
+  });
+}
+
+/** Repõe o formulário com os dados de uma consulta do histórico. */
+function preencherFormulario(corpo){
+  const locais = (corpo.locations || []).map(l => typeof l === 'string' ? l : l.location);
+  $('#lista-paradas').innerHTML = '';
+  locais.forEach(v => adicionarParada(v));
+  while ($$('#lista-paradas input').length < 2) adicionarParada('');
+
+  const v = corpo.config?.vehicle || {};
+  if (v.type) $('#veiculo-tipo').value = v.type;
+  atualizarOpcoesEixos();
+  if (v.axis != null) $('#veiculo-eixos').value = String(v.axis);
+  if (v.top_speed) $('#velocidade').value = v.top_speed;
+
+  const f = corpo.config?.fuel_consumption || {};
+  if (f.fuel_price) $('#preco-combustivel').value = f.fuel_price;
+  if (f.km_fuel)    $('#consumo').value = f.km_fuel;
+
+  const r = corpo.config?.route || {};
+  if (r.type_route) $('#tipo-rota').value = r.type_route;
+  $('#calcular-volta').checked = !!r.calculate_return;
+  if (r.alternative_routes != null) $('#alternativas').value = String(r.alternative_routes);
+}
+
+/* ============================================================================
+   BLOCO 15 — EXPORTAÇÃO CSV
+   ========================================================================== */
+function exportarCSV(){
+  const rota  = estado.rotas[estado.indiceRota];
+  if (!rota) return;
+
+  const eixos  = $('#veiculo-eixos').value;
+  const preco  = parseFloat($('#preco-combustivel').value) || 0;
+  const kmL    = parseFloat($('#consumo').value) || 0;
+  const litros = litrosConsumidos(rota, kmL);
+  const comb   = litros != null ? litros * preco : 0;
+  const ped    = totalPedagios(rota, eixos);
+
+  // Ponto e vírgula + vírgula decimal: é o que o Excel em pt-BR espera.
+  const num = n => (n == null ? '' : String(n).replace('.', ','));
+  const cel = t => `"${String(t ?? '').replace(/"/g,'""')}"`;
+
+  const linhas = [
+    ['Resumo da rota'],
+    ['Origem', cel(rota.endereco_inicio)],
+    ['Destino', cel(rota.endereco_fim)],
+    ['Distância (km)', num(rota?.distancia?.valor)],
+    ['Duração', cel(rota?.duracao?.texto || formatarDuracao(rota?.duracao?.valor))],
+    ['Eixos', cel(eixos)],
+    ['Total pedágios (R$)', num(ped.toFixed(2))],
+    ['Litros', num(litros != null ? litros.toFixed(2) : '')],
+    ['Custo combustível (R$)', num(comb.toFixed(2))],
+    ['Custo total (R$)', num((ped + comb).toFixed(2))],
+    [],
+    ['Praças de pedágio'],
+    ['Nome','Concessionária','Rodovia','Km','Município','UF','Tarifa (R$)','Com tag (R$)'],
+    ...(rota.pedagios || []).map(p => [
+      cel(p.nome), cel(p.concessionaria), cel(p.rodovia), cel(p.km),
+      cel(p.municipio), cel(p.uf),
+      num(valorPedagio(p, eixos)), num(valorPedagio(p, eixos, true)),
+    ]),
+  ];
+
+  const csv = '﻿' + linhas.map(l => l.join(';')).join('\r\n');  // BOM para o Excel
+  const url = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `rota-qualp-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================================
+   BLOCO 16 — MENSAGENS E ESTADOS DE CARREGAMENTO
+   ========================================================================== */
+function limparMensagens(){ $('#mensagens').innerHTML = ''; }
+
+function mostrarMensagem(tipo, titulo, itens = [], substituir = false){
+  const html = `<div class="mensagem ${tipo}">
+    <strong>${titulo}</strong>
+    ${itens.length ? `<ul>${itens.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}
+  </div>`;
+  if (substituir) $('#mensagens').innerHTML = html;
+  else $('#mensagens').insertAdjacentHTML('beforeend', html);
+}
+
+function mostrarErro(e){
+  const detalhes = (e.detalhes || []).map(esc);
+  mostrarMensagem('erro', esc(e.message), detalhes, true);
+  if (!config.token) abrirModal();
+}
+
+function mostrarCarregando(){
+  $('[data-painel="pedagios"]').innerHTML =
+    `<div class="carregando"><div class="girando"></div>Consultando a API da QualP…</div>`;
+}
+
+function limparPaineis(){
+  $('#resumo').hidden = true;
+  $('[data-painel="pedagios"]').innerHTML =
+    `<div class="vazio"><div class="icone">🛣</div>Nenhum resultado.</div>`;
+}
+
+/* ============================================================================
+   BLOCO 17 — FORMULÁRIO DINÂMICO DE PARADAS
+   ========================================================================== */
+function adicionarParada(valor = ''){
+  const lista = $('#lista-paradas');
+  const div = document.createElement('div');
+  div.className = 'parada';
+  div.innerHTML = `
+    <div class="bolinha"></div>
+    <input type="text" placeholder="Cidade, endereço, CEP ou lat,lng" value="${esc(valor)}">
+    <button class="btn remover" title="Remover parada">✕</button>`;
+  div.querySelector('.remover').addEventListener('click', () => { div.remove(); renumerarParadas(); });
+  lista.appendChild(div);
+  renumerarParadas();
+}
+
+/** Reaplica cores/letras: A = origem, B = destino final, números no meio. */
+function renumerarParadas(){
+  const paradas = $$('#lista-paradas .parada');
+  paradas.forEach((p, i) => {
+    const bolinha = p.querySelector('.bolinha');
+    const ultima  = i === paradas.length - 1;
+    if (i === 0){ bolinha.textContent = 'A'; bolinha.style.background = '#059669'; }
+    else if (ultima){ bolinha.textContent = 'B'; bolinha.style.background = '#dc2626'; }
+    else { bolinha.textContent = String(i); bolinha.style.background = '#1d4ed8'; }
+    p.querySelector('.remover').disabled = paradas.length <= 2;
+    p.querySelector('input').placeholder =
+      i === 0 ? 'Origem — cidade, endereço, CEP ou lat,lng'
+              : (ultima ? 'Destino final' : `Parada ${i}`);
+  });
+}
+
+/** Eixos plausíveis por tipo de veículo (a API aceita de 2 a 15, ou "all"). */
+function atualizarOpcoesEixos(){
+  const tipo  = $('#veiculo-tipo').value;
+  const select = $('#veiculo-eixos');
+  const atual = select.value;
+  const max   = tipo === 'truck' ? 15 : (tipo === 'bus' ? 4 : 2);
+  const padrao = tipo === 'truck' ? '5' : '2';
+
+  const opcoes = [];
+  for (let i = 2; i <= max; i++) opcoes.push(`<option value="${i}">${i} eixos</option>`);
+  opcoes.push('<option value="all">Todos os eixos</option>');
+  select.innerHTML = opcoes.join('');
+  select.value = [...select.options].some(o => o.value === atual) ? atual : padrao;
+}
+
+/* ============================================================================
+   BLOCO 18 — MODAL DE CONFIGURAÇÃO
+   ========================================================================== */
+function abrirModal(){
+  $('#campo-token').value = config.token;
+  $('#campo-modo').value  = config.modo;
+  $('#campo-proxy').value = config.proxy;
+  $('#modal-config').classList.add('aberto');
+  $('#campo-token').focus();
+}
+function fecharModal(){ $('#modal-config').classList.remove('aberto'); }
+
+/* ============================================================================
+   BLOCO 19 — INICIALIZAÇÃO E EVENTOS
+   ========================================================================== */
+function iniciar(){
+  iniciarMapa();
+  atualizarOpcoesEixos();
+  adicionarParada('');
+  adicionarParada('');
+  renderizarHistorico();
+  atualizarSeloConexao();
+
+  $('#btn-add-parada').addEventListener('click', () => adicionarParada(''));
+  $('#btn-calcular').addEventListener('click', () => calcularRota());
+  $('#veiculo-tipo').addEventListener('change', atualizarOpcoesEixos);
+
+  // Abas
+  $$('#abas button').forEach(b => b.addEventListener('click', () => {
+    $$('#abas button').forEach(x => x.classList.remove('ativa'));
+    b.classList.add('ativa');
+    $$('.painel-aba').forEach(p => p.classList.toggle('ativo', p.dataset.painel === b.dataset.aba));
+    if (b.dataset.aba === 'historico') renderizarHistorico();
+    if (b.dataset.aba !== 'historico') setTimeout(() => mapa.invalidateSize(), 50);
+  }));
+
+  // Recalcula o frete quando os parâmetros da ANTT mudam e já existe uma rota
+  ['#frete-carga','#frete-tabela','#frete-data','#frete-retorno-vazio'].forEach(sel => {
+    $(sel).addEventListener('change', () => { if (estado.rotas.length) calcularFreteANTT(); });
+  });
+
+  // Modal de configuração
+  $('#btn-config').addEventListener('click', abrirModal);
+  $('#btn-fechar-config').addEventListener('click', fecharModal);
+  $('#modal-config').addEventListener('click', e => { if (e.target.id === 'modal-config') fecharModal(); });
+  $('#btn-salvar-config').addEventListener('click', () => {
+    config.token = $('#campo-token').value.trim();
+    config.modo  = $('#campo-modo').value;
+    config.proxy = $('#campo-proxy').value.trim() || 'http://localhost:3000';
+    estado.proxyEmUso = false;          // reavalia a estratégia de conexão
+    atualizarSeloConexao();
+    fecharModal();
+    limparMensagens();
+  });
+  $('#btn-limpar-token').addEventListener('click', () => {
+    config.token = '';
+    $('#campo-token').value = '';
+    atualizarSeloConexao();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+
+  // Enter em qualquer campo do formulário dispara o cálculo
+  $('main').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') calcularRota();
+  });
+
+  // Primeira visita: pede o token
+  if (!config.token){
+    mostrarMensagem('aviso', 'Configure o seu Access-Token para começar.',
+      ['Clique em <strong>⚙ Configurações</strong> no topo e cole o token da sua conta QualP.']);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', iniciar);
+</script>
+</body>
+</html>
