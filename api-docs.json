@@ -1,0 +1,3074 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API QualP",
+        "description": "Documentação completa da API de Roteirização QualP. Esta API permite calcular rotas otimizadas com informações detalhadas sobre distância, tempo, pedágios, consumo de combustível e muito mais.",
+        "version": "4.0.0",
+        "contact": {
+            "name": "Suporte QualP",
+            "url": "https://api.qualp.com.br"
+        }
+    },
+    "servers": [
+        {
+            "url": "https://api.qualp.com.br",
+            "description": "Servidor de Produção"
+        }
+    ],
+    "security": [
+        {
+            "AccessToken": []
+        }
+    ],
+    "paths": {
+        "/geocode/v1/json": {
+            "$ref": "endpoints/geocode/v1/json.json"
+        },
+        "/geocode/v2/json": {
+            "$ref": "endpoints/geocode/v2/json.json"
+        },
+        "/reverse-geocode/v1/json": {
+            "$ref": "endpoints/reverse-geocode/v1/json.json"
+        },
+        "/reverse-geocode/v2/json": {
+            "$ref": "endpoints/reverse-geocode/v2/json.json"
+        },
+        "/isochrone/v1/json": {
+            "$ref": "endpoints/isochrone/v1/json.json"
+        },
+        "/matrix/v1/json": {
+            "$ref": "endpoints/matrix/v1/json.json"
+        },
+        "/avoid-location/v1": {
+            "$ref": "endpoints/avoid-location/v1.json"
+        },
+        "/avoid-location/v1/{id}": {
+            "$ref": "endpoints/avoid-location/v1/id.json"
+        },
+        "/router-exceptions/v1": {
+            "$ref": "endpoints/router-exceptions/v1.json"
+        },
+        "/router-exceptions/v1/{id}": {
+            "$ref": "endpoints/router-exceptions/v1/id.json"
+        },
+        "/places/categories": {
+            "$ref": "endpoints/places/categories.json"
+        },
+        "/places/categories/{integration_id}": {
+            "$ref": "endpoints/places/categories/integration_id.json"
+        },
+        "/places/locations": {
+            "$ref": "endpoints/places/locations.json"
+        },
+        "/places/locations/{integration_id}": {
+            "$ref": "endpoints/places/locations/integration_id.json"
+        },
+        "/places/location-areas": {
+            "$ref": "endpoints/places/location-areas.json"
+        },
+        "/places/location-areas/{location_integration_id}": {
+            "$ref": "endpoints/places/location-areas/location_integration_id.json"
+        },
+        "/places/location-areas/{location_integration_id}/{area_integration_id}": {
+            "$ref": "endpoints/places/location-areas/location_integration_id/area_integration_id.json"
+        },
+        "/places/contacts": {
+            "$ref": "endpoints/places/contacts.json"
+        },
+        "/places/contacts/{integration_id}": {
+            "$ref": "endpoints/places/contacts/integration_id.json"
+        },
+        "/places/products": {
+            "$ref": "endpoints/places/products.json"
+        },
+        "/places/products/{integration_id}": {
+            "$ref": "endpoints/places/products/integration_id.json"
+        },
+        "/places/services": {
+            "$ref": "endpoints/places/services.json"
+        },
+        "/places/services/{integration_id}": {
+            "$ref": "endpoints/places/services/integration_id.json"
+        },
+        "/rotas/v4": {
+            "$ref": "endpoints/rotas/v4.json"
+        },
+        "/tabela-frete/v1": {
+            "$ref": "endpoints/tabela-frete/v1.json"
+        },
+        "/tabela-frete/v1/antt-resolution": {
+            "$ref": "endpoints/tabela-frete/antt-resolution.json"
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "AccessToken": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "Access-Token",
+                "description": "Token de autenticação da API QualP. Você pode obter seu token no painel de controle."
+            }
+        },
+        "schemas": {
+            "GeocodeV1Response": {
+                "type": "object",
+                "description": "Resposta simplificada do Geocode V1 contendo apenas coordenadas",
+                "properties": {
+                    "lat": {
+                        "type": "string",
+                        "description": "Latitude do endereço",
+                        "example": "-25.083140"
+                    },
+                    "lng": {
+                        "type": "string",
+                        "description": "Longitude do endereço",
+                        "example": "-50.175020"
+                    }
+                }
+            },
+            "GeocodeV2Response": {
+                "type": "object",
+                "description": "Resposta completa do Geocode V2 com informações detalhadas do endereço",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "description": "Status da requisição",
+                        "example": "success"
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem descritiva do resultado",
+                        "example": "Address found"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "search_text": {
+                                "type": "string",
+                                "description": "Texto de busca original",
+                                "example": "Curitiba - PR"
+                            },
+                            "formatted_address": {
+                                "type": "string",
+                                "description": "Endereço formatado",
+                                "example": "Curitiba - PR"
+                            },
+                            "address": {
+                                "type": "object",
+                                "description": "Detalhes estruturados do endereço",
+                                "properties": {
+                                    "house_number": {
+                                        "type": "string",
+                                        "description": "Número da casa/edifício"
+                                    },
+                                    "street": {
+                                        "type": "string",
+                                        "description": "Nome da rua"
+                                    },
+                                    "district": {
+                                        "type": "string",
+                                        "description": "Bairro"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "description": "Cidade"
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "description": "Nome completo do estado"
+                                    },
+                                    "state_code": {
+                                        "type": "string",
+                                        "description": "Código do estado (UF)"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "description": "Nome do país"
+                                    },
+                                    "country_code": {
+                                        "type": "string",
+                                        "description": "Código do país",
+                                        "example": "BRA"
+                                    },
+                                    "postal_code": {
+                                        "type": "string",
+                                        "description": "CEP"
+                                    }
+                                }
+                            },
+                            "position": {
+                                "type": "object",
+                                "description": "Coordenadas geográficas do endereço",
+                                "properties": {
+                                    "latitude": {
+                                        "type": "number",
+                                        "description": "Latitude",
+                                        "example": -25.43998
+                                    },
+                                    "longitude": {
+                                        "type": "number",
+                                        "description": "Longitude",
+                                        "example": -49.27654
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "ReverseGeocodeV1Response": {
+                "type": "object",
+                "description": "Resposta simplificada do Reverse Geocode V1",
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "description": "Endereço completo formatado",
+                        "example": "Colégio Estadual Senador Correia, Rua Engenheiro Schamber, Centro, Ponta Grossa, Paraná, 84010-069, Brasil"
+                    },
+                    "country": {
+                        "type": "string",
+                        "description": "Nome do país",
+                        "example": "Brasil"
+                    },
+                    "state": {
+                        "type": "string",
+                        "description": "Código do estado (UF)",
+                        "example": "PR"
+                    },
+                    "city": {
+                        "type": "string",
+                        "description": "Nome da cidade",
+                        "example": "Ponta Grossa"
+                    },
+                    "district": {
+                        "type": "string",
+                        "description": "Nome do bairro",
+                        "example": "Centro"
+                    },
+                    "postal_code": {
+                        "type": "string",
+                        "description": "CEP",
+                        "example": "84010-069"
+                    }
+                }
+            },
+            "ReverseGeocodeV2Response": {
+                "type": "object",
+                "description": "Resposta completa do Reverse Geocode V2 com informações detalhadas",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "description": "Status da requisição",
+                        "example": "success"
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem descritiva do resultado",
+                        "example": "Address found"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "search_text": {
+                                "type": "string",
+                                "description": "Coordenadas originais da busca",
+                                "example": "-25.0994,-50.1583"
+                            },
+                            "formatted_address": {
+                                "type": "string",
+                                "description": "Coordenadas formatadas",
+                                "example": "-25.0994,-50.1583"
+                            },
+                            "address": {
+                                "type": "object",
+                                "description": "Detalhes estruturados do endereço encontrado",
+                                "properties": {
+                                    "house_number": {
+                                        "type": "string",
+                                        "description": "Número da casa/edifício"
+                                    },
+                                    "street": {
+                                        "type": "string",
+                                        "description": "Nome da rua",
+                                        "example": "Rua Engenheiro Schamber"
+                                    },
+                                    "district": {
+                                        "type": "string",
+                                        "description": "Bairro",
+                                        "example": "Centro"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "description": "Cidade",
+                                        "example": "Ponta Grossa"
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "description": "Nome completo do estado",
+                                        "example": "Paraná"
+                                    },
+                                    "state_code": {
+                                        "type": "string",
+                                        "description": "Código do estado (UF)",
+                                        "example": "PR"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "description": "Nome do país",
+                                        "example": "Brasil"
+                                    },
+                                    "country_code": {
+                                        "type": "string",
+                                        "description": "Código do país",
+                                        "example": "BRA"
+                                    },
+                                    "postal_code": {
+                                        "type": "string",
+                                        "description": "CEP",
+                                        "example": "84010-069"
+                                    }
+                                }
+                            },
+                            "position": {
+                                "type": "object",
+                                "description": "Coordenadas geográficas refinadas do endereço",
+                                "properties": {
+                                    "latitude": {
+                                        "type": "number",
+                                        "description": "Latitude refinada",
+                                        "example": -25.0992904
+                                    },
+                                    "longitude": {
+                                        "type": "number",
+                                        "description": "Longitude refinada",
+                                        "example": -50.1585382
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "IsochroneResponse": {
+                "type": "object",
+                "description": "Resposta do cálculo de isochrone no formato GeoJSON FeatureCollection. Contém polígonos ou linhas representando áreas alcançáveis dentro do tempo especificado.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Tipo da coleção GeoJSON",
+                        "enum": [
+                            "FeatureCollection"
+                        ],
+                        "example": "FeatureCollection"
+                    },
+                    "features": {
+                        "type": "array",
+                        "description": "Array de features (geometrias) representando os contornos do isochrone",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "description": "Tipo do feature GeoJSON",
+                                    "enum": [
+                                        "Feature"
+                                    ],
+                                    "example": "Feature"
+                                },
+                                "properties": {
+                                    "type": "object",
+                                    "description": "Propriedades visuais e metadados do contorno",
+                                    "properties": {
+                                        "fill-opacity": {
+                                            "type": "number",
+                                            "description": "Opacidade do preenchimento",
+                                            "example": 0.33
+                                        },
+                                        "fillColor": {
+                                            "type": "string",
+                                            "description": "Cor do preenchimento em formato hexadecimal",
+                                            "example": "#ff0000"
+                                        },
+                                        "opacity": {
+                                            "type": "number",
+                                            "description": "Opacidade geral",
+                                            "example": 0.33
+                                        },
+                                        "fill": {
+                                            "type": "string",
+                                            "description": "Cor de preenchimento em formato hexadecimal",
+                                            "example": "#ff0000"
+                                        },
+                                        "fillOpacity": {
+                                            "type": "number",
+                                            "description": "Opacidade do preenchimento",
+                                            "example": 0.33
+                                        },
+                                        "color": {
+                                            "type": "string",
+                                            "description": "Cor da linha em formato hexadecimal",
+                                            "example": "#ff0000"
+                                        },
+                                        "contour": {
+                                            "type": "integer",
+                                            "description": "Índice do contorno (tempo em minutos)",
+                                            "example": 1
+                                        },
+                                        "metric": {
+                                            "type": "string",
+                                            "description": "Métrica utilizada para o cálculo",
+                                            "enum": [
+                                                "time",
+                                                "distance"
+                                            ],
+                                            "example": "time"
+                                        }
+                                    }
+                                },
+                                "geometry": {
+                                    "type": "object",
+                                    "description": "Geometria do contorno em formato GeoJSON",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "description": "Tipo de geometria",
+                                            "enum": [
+                                                "LineString",
+                                                "Polygon"
+                                            ],
+                                            "example": "LineString"
+                                        },
+                                        "coordinates": {
+                                            "type": "array",
+                                            "description": "Array de coordenadas [longitude, latitude] que formam o contorno",
+                                            "items": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "number"
+                                                },
+                                                "minItems": 2,
+                                                "maxItems": 2
+                                            },
+                                            "example": [
+                                                [
+                                                    -50.1593,
+                                                    -25.094454
+                                                ],
+                                                [
+                                                    -50.161562,
+                                                    -25.098138
+                                                ],
+                                                [
+                                                    -50.161641,
+                                                    -25.0994
+                                                ]
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "MatrixResponse": {
+                "type": "object",
+                "description": "Resposta do cálculo de matriz de distância e tempo entre múltiplos locais de origem e destino",
+                "properties": {
+                    "algorithm": {
+                        "type": "string",
+                        "description": "Algoritmo utilizado para o cálculo",
+                        "example": "costmatrix"
+                    },
+                    "units": {
+                        "type": "string",
+                        "description": "Unidade de medida da distância",
+                        "enum": [
+                            "kilometers",
+                            "miles"
+                        ],
+                        "example": "kilometers"
+                    },
+                    "sources": {
+                        "type": "array",
+                        "description": "Array com as coordenadas dos locais de origem processados",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "lon": {
+                                    "type": "number",
+                                    "description": "Longitude do local de origem",
+                                    "example": -50.158383
+                                },
+                                "lat": {
+                                    "type": "number",
+                                    "description": "Latitude do local de origem",
+                                    "example": -25.099411
+                                }
+                            }
+                        }
+                    },
+                    "targets": {
+                        "type": "array",
+                        "description": "Array com as coordenadas dos locais de destino processados",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "lon": {
+                                    "type": "number",
+                                    "description": "Longitude do local de destino",
+                                    "example": -49.3044
+                                },
+                                "lat": {
+                                    "type": "number",
+                                    "description": "Latitude do local de destino",
+                                    "example": -25.480902
+                                }
+                            }
+                        }
+                    },
+                    "sources_to_targets": {
+                        "type": "array",
+                        "description": "Matriz bidimensional contendo os resultados de distância e tempo entre cada origem e destino. Cada linha representa uma origem, e cada coluna representa um destino.",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "distance": {
+                                        "type": "number",
+                                        "description": "Distância entre origem e destino em quilômetros",
+                                        "example": 117.38
+                                    },
+                                    "time": {
+                                        "type": "integer",
+                                        "description": "Tempo estimado de viagem em segundos",
+                                        "example": 5380
+                                    },
+                                    "to_index": {
+                                        "type": "integer",
+                                        "description": "Índice do local de destino no array de targets",
+                                        "example": 0
+                                    },
+                                    "from_index": {
+                                        "type": "integer",
+                                        "description": "Índice do local de origem no array de sources",
+                                        "example": 0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "AvoidLocation": {
+                "type": "object",
+                "description": "Representa um local configurado para ser evitado nas rotas",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "ID único do Avoid Location",
+                        "example": 1
+                    },
+                    "allowed_truck": {
+                        "type": "integer",
+                        "description": "Define se caminhões devem evitar este local (0 = não, 1 = sim)",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "allowed_car": {
+                        "type": "integer",
+                        "description": "Define se carros devem evitar este local (0 = não, 1 = sim)",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "allowed_bus": {
+                        "type": "integer",
+                        "description": "Define se ônibus devem evitar este local (0 = não, 1 = sim)",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "allowed_moto": {
+                        "type": "integer",
+                        "description": "Define se motos devem evitar este local (0 = não, 1 = sim)",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "max_axis_allowed": {
+                        "type": "integer",
+                        "description": "Número máximo de eixos permitidos (veículos com mais eixos evitarão o local)",
+                        "minimum": 2,
+                        "maximum": 15,
+                        "example": 2
+                    },
+                    "key": {
+                        "type": "string",
+                        "description": "Chave identificadora única do local. Pode ser usada no parâmetro config.route.avoid_locations_key da API de roteirização",
+                        "example": "Minha localização 1"
+                    },
+                    "coordinates": {
+                        "type": "array",
+                        "description": "Array com as coordenadas ou polígono que define o local a ser evitado",
+                        "items": {
+                            "$ref": "#/components/schemas/AvoidLocationCoordinate"
+                        }
+                    }
+                }
+            },
+            "AvoidLocationCoordinate": {
+                "type": "object",
+                "description": "Coordenadas ou polígono de um local a ser evitado",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "ID da coordenada",
+                        "example": 1
+                    },
+                    "avoid_location_id": {
+                        "type": "integer",
+                        "description": "ID do Avoid Location associado",
+                        "example": 1
+                    },
+                    "latitude": {
+                        "type": "string",
+                        "description": "Latitude do ponto (usado quando geometry_type = coord)",
+                        "example": "25.43998"
+                    },
+                    "longitude": {
+                        "type": "string",
+                        "description": "Longitude do ponto (usado quando geometry_type = coord)",
+                        "example": "-49.27654"
+                    },
+                    "polygon": {
+                        "type": "string",
+                        "description": "Polilinha codificada (precisão 5 - Google) representando um polígono (usado quando geometry_type = polygon)",
+                        "nullable": true,
+                        "example": "hbuyC~felHvrZ~aOb~]omj@a{`@wvn@}q[rmTnNbyo@"
+                    }
+                }
+            },
+            "AvoidLocationRequest": {
+                "type": "object",
+                "description": "Dados necessários para criar ou atualizar um Avoid Location",
+                "required": [
+                    "key",
+                    "geometry_type",
+                    "coordinates"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Nome descritivo do local",
+                        "example": "Centro de São Paulo"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Descrição adicional do local",
+                        "example": "Região central com muito tráfego"
+                    },
+                    "key": {
+                        "type": "string",
+                        "description": "Chave identificadora única do local. Será usada para referenciar este local na API de roteirização",
+                        "example": "centro_sp"
+                    },
+                    "destination": {
+                        "type": "string",
+                        "description": "Destino ou referência do local",
+                        "example": "São Paulo/SP"
+                    },
+                    "max_axis_allowed": {
+                        "type": "integer",
+                        "description": "Número máximo de eixos permitidos (veículos com mais eixos evitarão o local)",
+                        "minimum": 2,
+                        "maximum": 15,
+                        "example": 4
+                    },
+                    "allow_truck": {
+                        "type": "boolean",
+                        "description": "Define se caminhões devem evitar este local",
+                        "example": true
+                    },
+                    "allow_car": {
+                        "type": "boolean",
+                        "description": "Define se carros devem evitar este local",
+                        "example": false
+                    },
+                    "allow_bus": {
+                        "type": "boolean",
+                        "description": "Define se ônibus devem evitar este local",
+                        "example": true
+                    },
+                    "allow_moto": {
+                        "type": "boolean",
+                        "description": "Define se motos devem evitar este local",
+                        "example": false
+                    },
+                    "geometry_type": {
+                        "type": "string",
+                        "description": "Tipo de geometria: 'coord' para coordenadas lat/lng ou 'polygon' para polígono",
+                        "enum": [
+                            "coord",
+                            "polygon"
+                        ],
+                        "example": "coord"
+                    },
+                    "coordinates": {
+                        "type": "array",
+                        "description": "Array de coordenadas.\n\n**⚠️ Atenção:** Quando `geometry_type = polygon`, envie apenas UM item no array com o campo `polygon` preenchido.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "latitude": {
+                                    "type": "number",
+                                    "description": "Latitude do ponto. **Obrigatório se geometry_type = coord**",
+                                    "example": -23.5505
+                                },
+                                "longitude": {
+                                    "type": "number",
+                                    "description": "Longitude do ponto. **Obrigatório se geometry_type = coord**",
+                                    "example": -46.6333
+                                },
+                                "polygon": {
+                                    "type": "string",
+                                    "description": "Polilinha codificada (precisão 5 - Google). **Obrigatório se geometry_type = polygon**",
+                                    "example": "hbuyC~felHvrZ~aOb~]omj@a{`@wvn@}q[rmTnNbyo@"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "AvoidLocationResponse": {
+                "type": "object",
+                "description": "Resposta padrão das operações de Avoid Location",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem descritiva do resultado da operação",
+                        "example": "Avoid Location criado com sucesso."
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Status da operação",
+                        "enum": [
+                            "success",
+                            "error"
+                        ],
+                        "example": "success"
+                    }
+                }
+            },
+            "RouterException": {
+                "type": "object",
+                "description": "Representa uma exceção de rota configurada para forçar um trajeto específico",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "ID único da Route Exception",
+                        "example": 2
+                    },
+                    "exception_key": {
+                        "type": "string",
+                        "description": "Chave identificadora única da exceção. Pode ser usada no parâmetro exception_key da API de roteirização",
+                        "example": "Campinas -> São Paulo"
+                    },
+                    "origin": {
+                        "type": "string",
+                        "description": "Local de origem da rota",
+                        "example": "Campinas/SP"
+                    },
+                    "destination": {
+                        "type": "string",
+                        "description": "Local de destino da rota",
+                        "example": "São Paulo/SP"
+                    },
+                    "intermediate_points": {
+                        "type": "string",
+                        "description": "Array JSON em formato string contendo os pontos intermediários obrigatórios da rota",
+                        "example": "[\"Jundiai\"]"
+                    },
+                    "allowed_truck": {
+                        "type": "integer",
+                        "description": "Define se a exceção se aplica a caminhões (0 = não, 1 = sim)",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "allowed_car": {
+                        "type": "integer",
+                        "description": "Define se a exceção se aplica a carros (0 = não, 1 = sim)",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "allowed_bus": {
+                        "type": "integer",
+                        "description": "Define se a exceção se aplica a ônibus (0 = não, 1 = sim)",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "allowed_motorcycle": {
+                        "type": "integer",
+                        "description": "Define se a exceção se aplica a motos (0 = não, 1 = sim)",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "min_axis_allowed": {
+                        "type": "integer",
+                        "description": "Número mínimo de eixos para aplicar a exceção",
+                        "minimum": 2,
+                        "maximum": 15,
+                        "example": 2
+                    },
+                    "max_axis_allowed": {
+                        "type": "integer",
+                        "description": "Número máximo de eixos para aplicar a exceção",
+                        "minimum": 2,
+                        "maximum": 15,
+                        "example": 6
+                    }
+                }
+            },
+            "RouterExceptionRequest": {
+                "type": "object",
+                "description": "Dados necessários para criar ou atualizar uma Route Exception",
+                "required": [
+                    "exception_key",
+                    "origin",
+                    "destination"
+                ],
+                "properties": {
+                    "exception_key": {
+                        "type": "string",
+                        "description": "Chave identificadora única da exceção. Será usada para referenciar esta exceção na API de roteirização",
+                        "example": "sp_campinas_via_jundiai"
+                    },
+                    "origin": {
+                        "type": "string",
+                        "description": "Local de origem da rota (endereço, cidade ou coordenadas)",
+                        "example": "São Paulo/SP"
+                    },
+                    "destination": {
+                        "type": "string",
+                        "description": "Local de destino da rota (endereço, cidade ou coordenadas)",
+                        "example": "Campinas/SP"
+                    },
+                    "intermediate_points": {
+                        "type": "array",
+                        "description": "Array de pontos intermediários obrigatórios que a rota deve passar",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "Jundiaí",
+                            "Vinhedo"
+                        ]
+                    },
+                    "min_axis_allowed": {
+                        "type": "integer",
+                        "description": "Número mínimo de eixos para aplicar a exceção",
+                        "minimum": 2,
+                        "maximum": 15,
+                        "example": 2
+                    },
+                    "max_axis_allowed": {
+                        "type": "integer",
+                        "description": "Número máximo de eixos para aplicar a exceção",
+                        "minimum": 2,
+                        "maximum": 15,
+                        "example": 9
+                    },
+                    "allow_truck": {
+                        "type": "boolean",
+                        "description": "Define se a exceção se aplica a caminhões",
+                        "example": true
+                    },
+                    "allow_car": {
+                        "type": "boolean",
+                        "description": "Define se a exceção se aplica a carros",
+                        "example": true
+                    },
+                    "allow_bus": {
+                        "type": "boolean",
+                        "description": "Define se a exceção se aplica a ônibus",
+                        "example": true
+                    },
+                    "allow_moto": {
+                        "type": "boolean",
+                        "description": "Define se a exceção se aplica a motos",
+                        "example": false
+                    }
+                }
+            },
+            "RouterExceptionResponse": {
+                "type": "object",
+                "description": "Resposta padrão das operações de Route Exception",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem descritiva do resultado da operação",
+                        "example": "Route Exception criado com sucesso."
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Status da operação",
+                        "enum": [
+                            "success",
+                            "error"
+                        ],
+                        "example": "success"
+                    }
+                }
+            },
+            "CategoryRequest": {
+                "type": "object",
+                "description": "Dados necessários para criar uma categoria",
+                "required": [
+                    "name",
+                    "integration_id"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Nome da categoria",
+                        "example": "Categoria de teste"
+                    },
+                    "integration_id": {
+                        "oneOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ],
+                        "description": "ID da categoria no sistema do cliente. Este ID será usado para buscar categorias específicas e vincular categorias a locais.",
+                        "example": 100
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Descrição da categoria (opcional)",
+                        "example": "Esta é uma categoria de teste"
+                    }
+                }
+            },
+            "CategoryUpdateRequest": {
+                "type": "object",
+                "description": "Dados para atualizar uma categoria existente",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Novo nome da categoria",
+                        "example": "Categoria atualizada"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Nova descrição da categoria",
+                        "example": "Esta categoria foi atualizada"
+                    }
+                }
+            },
+            "CategorySuccessResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao criar ou atualizar uma categoria",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Categoria criada com sucesso!"
+                    },
+                    "data": {
+                        "type": "object",
+                        "description": "Dados da categoria criada/atualizada",
+                        "properties": {
+                            "user_id": {
+                                "type": "integer",
+                                "description": "ID do usuário proprietário da categoria",
+                                "example": 1439
+                            },
+                            "name": {
+                                "type": "string",
+                                "description": "Nome da categoria",
+                                "example": "Categoria de teste"
+                            },
+                            "integration_id": {
+                                "oneOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "string"
+                                    }
+                                ],
+                                "description": "ID da categoria no sistema do cliente",
+                                "example": 100
+                            },
+                            "description": {
+                                "type": "string",
+                                "description": "Descrição da categoria",
+                                "example": "Esta é uma categoria de teste"
+                            },
+                            "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data e hora da última atualização",
+                                "example": "2020-08-11T13:52:46.000000Z"
+                            },
+                            "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data e hora de criação",
+                                "example": "2020-08-11T13:52:46.000000Z"
+                            }
+                        }
+                    }
+                }
+            },
+            "CategoryDeleteResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao remover uma categoria",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Categoria removida com sucesso!"
+                    }
+                }
+            },
+            "LocationRequest": {
+                "type": "object",
+                "description": "Dados necessários para criar um local privado",
+                "required": [
+                    "name",
+                    "integration_id",
+                    "latitude",
+                    "longitude",
+                    "categories"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Nome do local",
+                        "example": "Posto QualP"
+                    },
+                    "integration_id": {
+                        "oneOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ],
+                        "description": "ID do local no sistema do cliente",
+                        "example": 200
+                    },
+                    "address": {
+                        "type": "string",
+                        "description": "Endereço completo do local",
+                        "example": "Rua Padre Anacleto, 396 - Centro, Ponta Grossa - PR"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "format": "double",
+                        "description": "Latitude do local",
+                        "example": -25.0994
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "format": "double",
+                        "description": "Longitude do local",
+                        "example": -50.1583
+                    },
+                    "categories": {
+                        "type": "array",
+                        "description": "Array de integration_ids das categorias associadas ao local (mínimo 1)",
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "minItems": 1,
+                        "example": [
+                            100,
+                            101
+                        ]
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Telefone de contato do local",
+                        "example": "+55 42 9 9836-0043"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "description": "Email de contato do local",
+                        "example": "contato@qualp.com.br"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Descrição do local",
+                        "example": "Posto de combustível com loja de conveniência"
+                    },
+                    "opening_hours": {
+                        "type": "string",
+                        "description": "Horário de funcionamento",
+                        "example": "Seg-Sex: 08:00-18:00, Sáb: 08:00-12:00"
+                    },
+                    "website": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "Website do local",
+                        "example": "https://qualp.com.br"
+                    }
+                }
+            },
+            "LocationUpdateRequest": {
+                "type": "object",
+                "description": "Dados para atualizar um local existente. Todos os campos são opcionais.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Novo nome do local",
+                        "example": "Posto QualP Atualizado"
+                    },
+                    "address": {
+                        "type": "string",
+                        "description": "Novo endereço do local"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "format": "double",
+                        "description": "Nova latitude do local"
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "format": "double",
+                        "description": "Nova longitude do local"
+                    },
+                    "categories": {
+                        "type": "array",
+                        "description": "Novo array de integration_ids das categorias",
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Novo telefone"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "description": "Novo email"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Nova descrição"
+                    },
+                    "opening_hours": {
+                        "type": "string",
+                        "description": "Novo horário de funcionamento"
+                    },
+                    "website": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "Novo website"
+                    }
+                }
+            },
+            "LocationSuccessResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao criar ou atualizar um local",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Local criado com sucesso!"
+                    },
+                    "data": {
+                        "type": "object",
+                        "description": "Dados do local criado/atualizado",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "description": "ID interno do local no QualP",
+                                "example": 1234
+                            },
+                            "user_id": {
+                                "type": "integer",
+                                "description": "ID do usuário proprietário do local",
+                                "example": 1439
+                            },
+                            "name": {
+                                "type": "string",
+                                "description": "Nome do local",
+                                "example": "Posto QualP"
+                            },
+                            "integration_id": {
+                                "oneOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "string"
+                                    }
+                                ],
+                                "description": "ID do local no sistema do cliente",
+                                "example": 200
+                            },
+                            "address": {
+                                "type": "string",
+                                "description": "Endereço do local"
+                            },
+                            "latitude": {
+                                "type": "number",
+                                "description": "Latitude",
+                                "example": -25.0994
+                            },
+                            "longitude": {
+                                "type": "number",
+                                "description": "Longitude",
+                                "example": -50.1583
+                            },
+                            "phone": {
+                                "type": "string",
+                                "description": "Telefone"
+                            },
+                            "email": {
+                                "type": "string",
+                                "description": "Email"
+                            },
+                            "description": {
+                                "type": "string",
+                                "description": "Descrição"
+                            },
+                            "opening_hours": {
+                                "type": "string",
+                                "description": "Horário de funcionamento"
+                            },
+                            "website": {
+                                "type": "string",
+                                "description": "Website"
+                            },
+                            "categories": {
+                                "type": "array",
+                                "description": "Categorias vinculadas ao local",
+                                "items": {
+                                    "type": "object"
+                                }
+                            },
+                            "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data e hora de criação",
+                                "example": "2020-08-11T13:52:46.000000Z"
+                            },
+                            "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data e hora da última atualização",
+                                "example": "2020-08-11T13:52:46.000000Z"
+                            }
+                        }
+                    }
+                }
+            },
+            "LocationSearchResponse": {
+                "type": "object",
+                "description": "Resposta da busca de locais",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Locais encontrados"
+                    },
+                    "data": {
+                        "type": "array",
+                        "description": "Lista de locais encontrados",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "description": "ID interno do local"
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "description": "Nome do local"
+                                },
+                                "integration_id": {
+                                    "oneOf": [
+                                        {
+                                            "type": "integer"
+                                        },
+                                        {
+                                            "type": "string"
+                                        }
+                                    ],
+                                    "description": "ID de integração"
+                                },
+                                "address": {
+                                    "type": "string",
+                                    "description": "Endereço"
+                                },
+                                "latitude": {
+                                    "type": "number",
+                                    "description": "Latitude"
+                                },
+                                "longitude": {
+                                    "type": "number",
+                                    "description": "Longitude"
+                                },
+                                "categories": {
+                                    "type": "array",
+                                    "description": "Categorias do local",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "LocationDeleteResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao remover um local",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Local removido com sucesso!"
+                    }
+                }
+            },
+            "LocationAreaRequest": {
+                "type": "object",
+                "description": "Dados necessários para criar uma área de local",
+                "required": [
+                    "name",
+                    "integration_id",
+                    "location_integration_id",
+                    "type"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Nome da área",
+                        "example": "Área de Estacionamento"
+                    },
+                    "integration_id": {
+                        "oneOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ],
+                        "description": "ID da área no sistema do cliente",
+                        "example": 300
+                    },
+                    "location_integration_id": {
+                        "oneOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ],
+                        "description": "ID de integração do local ao qual a área pertence",
+                        "example": 200
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Tipo da área (ex: estacionamento, carga, descarga, escritório, etc.)",
+                        "example": "estacionamento"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Descrição da área",
+                        "example": "Área de estacionamento para caminhões"
+                    },
+                    "capacity": {
+                        "type": "integer",
+                        "description": "Capacidade da área (número de veículos, pessoas, etc.)",
+                        "example": 50
+                    },
+                    "polygon": {
+                        "type": "string",
+                        "description": "Polilinha codificada (precisão 5 - Google) representando o polígono da área",
+                        "example": "hbuyC~felHvrZ~aOb~]omj@a{`@wvn@}q[rmTnNbyo@"
+                    }
+                }
+            },
+            "LocationAreaUpdateRequest": {
+                "type": "object",
+                "description": "Dados para atualizar uma área existente. Todos os campos são opcionais.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Novo nome da área",
+                        "example": "Área de Estacionamento Atualizada"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Novo tipo da área"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Nova descrição da área"
+                    },
+                    "capacity": {
+                        "type": "integer",
+                        "description": "Nova capacidade da área"
+                    },
+                    "polygon": {
+                        "type": "string",
+                        "description": "Nova polilinha codificada representando o polígono da área"
+                    }
+                }
+            },
+            "LocationAreaSuccessResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao criar ou atualizar uma área",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Área criada com sucesso!"
+                    },
+                    "data": {
+                        "type": "object",
+                        "description": "Dados da área criada/atualizada",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "description": "ID interno da área no QualP",
+                                "example": 567
+                            },
+                            "name": {
+                                "type": "string",
+                                "description": "Nome da área",
+                                "example": "Área de Estacionamento"
+                            },
+                            "integration_id": {
+                                "oneOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "string"
+                                    }
+                                ],
+                                "description": "ID da área no sistema do cliente",
+                                "example": 300
+                            },
+                            "location_integration_id": {
+                                "oneOf": [
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "string"
+                                    }
+                                ],
+                                "description": "ID de integração do local",
+                                "example": 200
+                            },
+                            "type": {
+                                "type": "string",
+                                "description": "Tipo da área",
+                                "example": "estacionamento"
+                            },
+                            "description": {
+                                "type": "string",
+                                "description": "Descrição da área"
+                            },
+                            "capacity": {
+                                "type": "integer",
+                                "description": "Capacidade da área"
+                            },
+                            "polygon": {
+                                "type": "string",
+                                "description": "Polilinha codificada do polígono"
+                            },
+                            "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data e hora de criação",
+                                "example": "2020-08-11T13:52:46.000000Z"
+                            },
+                            "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "Data e hora da última atualização",
+                                "example": "2020-08-11T13:52:46.000000Z"
+                            }
+                        }
+                    }
+                }
+            },
+            "LocationAreaListResponse": {
+                "type": "object",
+                "description": "Resposta da busca de áreas de um local",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Áreas encontradas"
+                    },
+                    "data": {
+                        "type": "array",
+                        "description": "Lista de áreas do local",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "description": "ID interno da área"
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "description": "Nome da área"
+                                },
+                                "integration_id": {
+                                    "oneOf": [
+                                        {
+                                            "type": "integer"
+                                        },
+                                        {
+                                            "type": "string"
+                                        }
+                                    ],
+                                    "description": "ID de integração da área"
+                                },
+                                "type": {
+                                    "type": "string",
+                                    "description": "Tipo da área"
+                                },
+                                "description": {
+                                    "type": "string",
+                                    "description": "Descrição"
+                                },
+                                "capacity": {
+                                    "type": "integer",
+                                    "description": "Capacidade"
+                                },
+                                "polygon": {
+                                    "type": "string",
+                                    "description": "Polilinha do polígono"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "LocationAreaDeleteResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao remover uma área",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Área removida com sucesso!"
+                    }
+                }
+            },
+            "ContactAddRequest": {
+                "type": "object",
+                "description": "Requisição para adicionar um contato a um local",
+                "required": [
+                    "location_integration_id",
+                    "name",
+                    "email",
+                    "phone"
+                ],
+                "properties": {
+                    "location_integration_id": {
+                        "type": "string",
+                        "description": "ID de integração do local",
+                        "example": "1"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Nome do contato",
+                        "example": "João"
+                    },
+                    "email": {
+                        "type": "string",
+                        "description": "E-mail do contato",
+                        "example": "joao@qualp.com.br"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Telefone do contato",
+                        "example": "42998360043"
+                    }
+                }
+            },
+            "ContactUpdateRequest": {
+                "type": "object",
+                "description": "Requisição para atualizar um contato",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Nome do contato",
+                        "example": "João"
+                    },
+                    "email": {
+                        "type": "string",
+                        "description": "E-mail do contato",
+                        "example": "joao@qualp.com.br"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Telefone do contato",
+                        "example": "42998360043"
+                    }
+                }
+            },
+            "ContactSuccessResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao adicionar ou atualizar um contato",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Contato adicionado com sucesso!"
+                    }
+                }
+            },
+            "ContactDeleteResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao remover um contato",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Contato removido com sucesso!"
+                    }
+                }
+            },
+            "ProductAddRequest": {
+                "type": "object",
+                "description": "Requisição para cadastrar um produto",
+                "required": [
+                    "location_integration_id",
+                    "integration_id",
+                    "name",
+                    "price",
+                    "currency",
+                    "unit"
+                ],
+                "properties": {
+                    "location_integration_id": {
+                        "type": "string",
+                        "description": "ID de integração do local",
+                        "example": "1"
+                    },
+                    "integration_id": {
+                        "type": "string",
+                        "description": "ID de integração do produto",
+                        "example": "987"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Nome do produto",
+                        "example": "Bala"
+                    },
+                    "price": {
+                        "type": "number",
+                        "description": "Preço do produto",
+                        "example": 10
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "Moeda (BRL, USD, etc.)",
+                        "example": "BRL"
+                    },
+                    "unit": {
+                        "type": "string",
+                        "description": "Unidade de medida",
+                        "example": "Pacote"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Descrição do produto",
+                        "example": "Bala de hortelã"
+                    }
+                }
+            },
+            "ProductUpdateRequest": {
+                "type": "object",
+                "description": "Requisição para atualizar um produto",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Nome do produto",
+                        "example": "Bala"
+                    },
+                    "price": {
+                        "type": "number",
+                        "description": "Preço do produto",
+                        "example": 15
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "Moeda (BRL, USD, etc.)",
+                        "example": "BRL"
+                    },
+                    "unit": {
+                        "type": "string",
+                        "description": "Unidade de medida",
+                        "example": "Pacote"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Descrição do produto",
+                        "example": "Bala de hortelã"
+                    }
+                }
+            },
+            "ProductSearchResponse": {
+                "type": "object",
+                "description": "Resposta ao buscar um produto",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "ID do produto",
+                        "example": 1
+                    },
+                    "location_id": {
+                        "type": "integer",
+                        "description": "ID do local",
+                        "example": 1
+                    },
+                    "integration_id": {
+                        "type": "string",
+                        "description": "ID de integração do produto",
+                        "example": "987"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Nome do produto",
+                        "example": "Bala"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Descrição do produto",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "Moeda",
+                        "example": "BRL"
+                    },
+                    "price": {
+                        "type": "string",
+                        "description": "Preço do produto",
+                        "example": "10.00"
+                    },
+                    "unit": {
+                        "type": "string",
+                        "description": "Unidade de medida",
+                        "example": "Pacote"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "description": "Data de exclusão",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "description": "Data de criação",
+                        "example": "2020-08-10T19:22:09.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "description": "Data de atualização",
+                        "example": "2020-08-10T19:22:09.000000Z"
+                    }
+                }
+            },
+            "ProductSuccessResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao cadastrar ou atualizar um produto",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Produto cadastrado com sucesso!"
+                    }
+                }
+            },
+            "ProductDeleteResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao remover um produto",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Produto removido com sucesso!"
+                    }
+                }
+            },
+            "ServiceAddRequest": {
+                "type": "object",
+                "description": "Requisição para cadastrar um serviço",
+                "required": [
+                    "location_integration_id",
+                    "integration_id",
+                    "name",
+                    "price",
+                    "currency"
+                ],
+                "properties": {
+                    "location_integration_id": {
+                        "type": "string",
+                        "description": "ID de integração do local",
+                        "example": "1"
+                    },
+                    "integration_id": {
+                        "type": "string",
+                        "description": "ID de integração do serviço",
+                        "example": "1"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Nome do serviço",
+                        "example": "Troca de óleo"
+                    },
+                    "price": {
+                        "type": "number",
+                        "description": "Preço do serviço",
+                        "example": 250
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "Moeda (BRL, USD, etc.)",
+                        "example": "BRL"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Descrição do serviço",
+                        "example": "Troca de óleo"
+                    }
+                }
+            },
+            "ServiceUpdateRequest": {
+                "type": "object",
+                "description": "Requisição para atualizar um serviço",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Nome do serviço",
+                        "example": "Troca de óleo"
+                    },
+                    "price": {
+                        "type": "number",
+                        "description": "Preço do serviço",
+                        "example": 170
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "Moeda (BRL, USD, etc.)",
+                        "example": "BRL"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Descrição do serviço",
+                        "example": "Troca de óleo"
+                    }
+                }
+            },
+            "ServiceSearchResponse": {
+                "type": "object",
+                "description": "Resposta ao buscar um serviço",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "ID do serviço",
+                        "example": 1
+                    },
+                    "location_id": {
+                        "type": "integer",
+                        "description": "ID do local",
+                        "example": 1
+                    },
+                    "integration_id": {
+                        "type": "string",
+                        "description": "ID de integração do serviço",
+                        "example": "1"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Nome do serviço",
+                        "example": "Troca de óleo"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Descrição do serviço",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "price": {
+                        "type": "string",
+                        "description": "Preço do serviço",
+                        "example": "250.00"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "description": "Moeda",
+                        "example": "BRL"
+                    },
+                    "deleted_at": {
+                        "type": "string",
+                        "description": "Data de exclusão",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "description": "Data de criação",
+                        "example": "2020-08-10T19:22:09.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "description": "Data de atualização",
+                        "example": "2020-08-10T20:58:17.000000Z"
+                    }
+                }
+            },
+            "ServiceSuccessResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao cadastrar ou atualizar um serviço",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Serviço cadastrado com sucesso!"
+                    }
+                }
+            },
+            "ServiceDeleteResponse": {
+                "type": "object",
+                "description": "Resposta de sucesso ao remover um serviço",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Mensagem de sucesso",
+                        "example": "Serviço removido com sucesso!"
+                    }
+                }
+            },
+            "RouteRequest": {
+                "type": "object",
+                "description": "Requisição para cálculo de rota",
+                "properties": {
+                    "locations": {
+                        "description": "**Locais da rota - 3 opções disponíveis:**\n\n**Opção 1: Array de strings** - Lista de locais. Exemplo: `[\"Ponta Grossa\", \"Curitiba\", \"São Paulo\"]`\n\n**Opção 2: Array de objetos com tolerância** - Cada local com margem de tolerância em metros. Exemplo: `[{\"location\": \"Ponta Grossa\", \"tolerance\": 100}]`\n\n**Opção 3: Array de objetos com eixos** - Cada local com número de eixos para o trecho seguinte. Exemplo: `[{\"location\": \"Ponta Grossa\", \"axis\": 5}]`. Requer `config.vehicle.axis = 0`, `config.route.calculate_return = false` e `show.segments_information = true`",
+                        "oneOf": [
+                            {
+                                "type": "array",
+                                "description": "**Opção 1:** Array de strings com os locais",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "example": [
+                                    "Ponta Grossa",
+                                    "Curitiba",
+                                    "São Paulo"
+                                ]
+                            },
+                            {
+                                "type": "array",
+                                "description": "**Opção 2:** Array de objetos com location e tolerance (margem em metros)",
+                                "items": {
+                                    "$ref": "#/components/schemas/LocationWithTolerance"
+                                }
+                            },
+                            {
+                                "type": "array",
+                                "description": "**Opção 3:** Array de objetos com location e axis (eixos variáveis por trecho)",
+                                "items": {
+                                    "$ref": "#/components/schemas/LocationWithAxis"
+                                }
+                            }
+                        ]
+                    },
+                    "polyline": {
+                        "type": "object",
+                        "description": "**Alternativa a 'locations':** Polilinha existente para análise (não pode ser usada junto com 'locations')",
+                        "properties": {
+                            "string": {
+                                "type": "string",
+                                "description": "String codificada da polilinha"
+                            },
+                            "precision": {
+                                "type": "integer",
+                                "description": "Precisão da polilinha: 5 para Google, 6 para QualP/OSRM",
+                                "enum": [
+                                    5,
+                                    6
+                                ],
+                                "default": 6
+                            }
+                        },
+                        "required": [
+                            "string"
+                        ]
+                    },
+                    "config": {
+                        "type": "object",
+                        "description": "Configurações da rota e do veículo",
+                        "properties": {
+                            "route": {
+                                "$ref": "#/components/schemas/RouteConfig"
+                            },
+                            "vehicle": {
+                                "$ref": "#/components/schemas/VehicleConfig"
+                            },
+                            "freight_table": {
+                                "$ref": "#/components/schemas/FreightTableConfig"
+                            },
+                            "tolls": {
+                                "$ref": "#/components/schemas/TollsConfig"
+                            },
+                            "fuel_consumption": {
+                                "$ref": "#/components/schemas/FuelConsumptionConfig"
+                            },
+                            "private_places": {
+                                "$ref": "#/components/schemas/PrivatePlacesConfig"
+                            }
+                        }
+                    },
+                    "show": {
+                        "$ref": "#/components/schemas/ShowConfig"
+                    },
+                    "exception_key": {
+                        "type": "string",
+                        "description": "Chave de exceção para comportamentos customizados (apenas plano Gold)"
+                    }
+                }
+            },
+            "LocationWithTolerance": {
+                "type": "object",
+                "description": "**Opção 2:** Local com tolerância. A tolerância estabelece uma margem em metros entre o local indicado e a via, permitindo que o roteirizador seja mais flexível. Valor padrão: 5m, recomendado: 100m.",
+                "required": [
+                    "location"
+                ],
+                "properties": {
+                    "location": {
+                        "type": "string",
+                        "description": "Endereço, CEP, cidade ou coordenadas (lat,lng)",
+                        "example": "Ponta Grossa"
+                    },
+                    "tolerance": {
+                        "type": "integer",
+                        "description": "Tolerância em metros entre o local e a via (padrão: 5m, recomendado: 100m)",
+                        "minimum": 1,
+                        "example": 100
+                    }
+                }
+            },
+            "LocationWithAxis": {
+                "type": "object",
+                "description": "**Opção 3:** Local com eixos. Define o número de eixos do veículo para o trecho que VAI DESTE LOCAL até o próximo. O último local não precisa de 'axis' pois é o destino final.\n\n**⚠️ IMPORTANTE:** Ao usar esta opção, você DEVE configurar:\n- `config.vehicle.axis = 0`\n- `config.route.calculate_return = false`\n- `show.segments_information = true`",
+                "required": [
+                    "location"
+                ],
+                "properties": {
+                    "location": {
+                        "type": "string",
+                        "description": "Endereço, CEP, cidade ou coordenadas (lat,lng)",
+                        "example": "Ponta Grossa"
+                    },
+                    "axis": {
+                        "type": "integer",
+                        "description": "Número de eixos do veículo para o trecho SEGUINTE a este local (de 2 a 15). Não é necessário no último local.",
+                        "minimum": 2,
+                        "maximum": 15,
+                        "example": 5
+                    }
+                }
+            },
+            "VehicleConfig": {
+                "type": "object",
+                "description": "Configurações do veículo",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Categoria do veículo",
+                        "enum": [
+                            "truck",
+                            "car",
+                            "motorcycle",
+                            "bus"
+                        ],
+                        "default": "truck"
+                    },
+                    "axis": {
+                        "oneOf": [
+                            {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 15,
+                                "description": "Número de eixos do veículo (2 a 15). Use 0 quando usar eixos variáveis nos locations (Opção 3)"
+                            },
+                            {
+                                "type": "string",
+                                "enum": [
+                                    "all"
+                                ],
+                                "description": "Use 'all' para retornar valores para todos os eixos"
+                            }
+                        ],
+                        "description": "Número de eixos do veículo:\n- **Integer (0-15)**: Número específico de eixos. Use **0** quando usar eixos variáveis nos locations (Opção 3)\n- **\"all\"**: Retorna valores para todos os eixos possíveis",
+                        "example": 5
+                    },
+                    "top_speed": {
+                        "type": "integer",
+                        "description": "Velocidade máxima do veículo em km/h",
+                        "minimum": 10,
+                        "maximum": 252,
+                        "default": 140,
+                        "example": 90
+                    }
+                }
+            },
+            "RouteConfig": {
+                "type": "object",
+                "description": "Configurações da rota",
+                "properties": {
+                    "type_route": {
+                        "type": "string",
+                        "description": "Tipo de rota:\n- `efficient`: Melhor caminho (balanço tempo/distância), preferindo rodovias maiores\n- `shortest`: Caminho mais curto em distância\n- `avoid_tolls`: Rota com menos pedágios\n\n**⚠️ Observação:** Com `avoid_tolls` habilitado, os parâmetros `tolerance` e `avoid_locations` deixam de funcionar.",
+                        "enum": [
+                            "efficient",
+                            "shortest",
+                            "avoid_tolls"
+                        ],
+                        "default": "efficient"
+                    },
+                    "calculate_return": {
+                        "type": "boolean",
+                        "description": "Define se a volta deve ser calculada.\n\n**⚠️ IMPORTANTE:** Deve ser `false` quando usar eixos variáveis nos locations (Opção 3) ou quando `show.segments_information = true`",
+                        "default": false
+                    },
+                    "alternative_routes": {
+                        "type": "integer",
+                        "description": "Número de rotas alternativas a serem calculadas (0 desabilita). O roteirizador tentará buscar o número solicitado, mas nem sempre consegue entregar múltiplas rotas.",
+                        "minimum": 0,
+                        "default": 0
+                    },
+                    "optimized_route": {
+                        "type": "boolean",
+                        "description": "Define se a rota deve ser otimizada. O serviço calcula a distância entre as localizações e retorna uma rota buscando o menor caminho possível, reorganizando a ordem dos pontos.\n\n**📍 Plano:** Disponível apenas no plano Gold",
+                        "default": false
+                    },
+                    "optimized_route_destination": {
+                        "type": "string",
+                        "description": "Define a otimização do destino:\n- `last`: O último ponto informado será o destino final\n- `best`: O otimizador escolherá o melhor ponto de destino\n\n**⚠️ Observação:** Só funciona se `optimized_route = true`\n\n**📍 Plano:** Disponível apenas no plano Gold",
+                        "enum": [
+                            "last",
+                            "best"
+                        ],
+                        "default": "last"
+                    },
+                    "avoid_locations": {
+                        "type": "boolean",
+                        "description": "Define se a rota deve evitar os locais cadastrados na ferramenta 'Evitar locais' de acordo com os eixos e a categoria do veículo.\n\n**📍 Plano:** Disponível apenas no plano Gold",
+                        "default": false
+                    },
+                    "avoid_locations_key": {
+                        "type": "string",
+                        "description": "Chaves específicas dos locais a evitar, separadas por pipe (|). Exemplo: `\"chave1|chave2|chave3\"`. Informe `null` ou deixe vazio para usar todas as regras cadastradas.\n\n**📍 Plano:** Disponível apenas no plano Gold",
+                        "example": "chave1|chave2"
+                    }
+                }
+            },
+            "FreightTableConfig": {
+                "type": "object",
+                "description": "Configurações da tabela frete ANTT",
+                "properties": {
+                    "category": {
+                        "type": "string",
+                        "description": "Categoria do produto conforme tabela ANTT",
+                        "enum": [
+                            "all",
+                            "A",
+                            "B",
+                            "C",
+                            "D"
+                        ],
+                        "default": "all"
+                    },
+                    "freight_load": {
+                        "type": "string",
+                        "description": "Tipo de carga transportada conforme classificação ANTT",
+                        "enum": [
+                            "all",
+                            "granel_solido",
+                            "granel_liquido",
+                            "frigorificada",
+                            "conteineirizada",
+                            "geral",
+                            "neogranel",
+                            "perigosa_granel_solido",
+                            "perigosa_granel_liquido",
+                            "perigosa_frigorificada",
+                            "perigosa_conteineirizada",
+                            "perigosa_geral",
+                            "granel_pressurizada"
+                        ],
+                        "default": "all"
+                    },
+                    "axis": {
+                        "type": "string",
+                        "description": "Número de eixos do veículo para cálculo do frete (2 a 9 ou 'all' para todos)",
+                        "default": "all"
+                    }
+                }
+            },
+            "TollsConfig": {
+                "type": "object",
+                "description": "Configurações de pedágios",
+                "properties": {
+                    "retroactive_date": {
+                        "type": "string",
+                        "description": "Calcula os preços do pedágio com base nos preços da data informada. Formato: dd/mm/aaaa. Se for utilizar a data atual, não é necessário informar.",
+                        "format": "date",
+                        "example": "15/01/2024"
+                    }
+                }
+            },
+            "FuelConsumptionConfig": {
+                "type": "object",
+                "description": "Configurações de consumo de combustível",
+                "properties": {
+                    "fuel_price": {
+                        "type": "number",
+                        "description": "Preço médio do combustível em reais por litro",
+                        "format": "float",
+                        "example": 6.5
+                    },
+                    "km_fuel": {
+                        "type": "number",
+                        "description": "Consumo médio do veículo em quilômetros por litro (km/l)",
+                        "format": "float",
+                        "example": 8.5
+                    }
+                }
+            },
+            "PrivatePlacesConfig": {
+                "type": "object",
+                "description": "Configurações de lugares privados\n\n**📍 Plano:** Disponível apenas no plano Gold",
+                "properties": {
+                    "max_distance_from_location_to_route": {
+                        "type": "integer",
+                        "description": "Distância máxima em metros do ponto geográfico cadastrado até o ponto da rota mais próximo",
+                        "default": 1000
+                    },
+                    "areas": {
+                        "type": "boolean",
+                        "description": "Define se as áreas dos lugares privados devem ser retornadas",
+                        "default": true
+                    },
+                    "categories": {
+                        "type": "boolean",
+                        "description": "Define se as categorias dos lugares privados devem ser retornadas",
+                        "default": true
+                    },
+                    "contacts": {
+                        "type": "boolean",
+                        "description": "Define se os contatos dos lugares privados devem ser retornados",
+                        "default": true
+                    },
+                    "products": {
+                        "type": "boolean",
+                        "description": "Define se os produtos dos lugares privados devem ser retornados",
+                        "default": true
+                    },
+                    "services": {
+                        "type": "boolean",
+                        "description": "Define se os serviços dos lugares privados devem ser retornados",
+                        "default": true
+                    }
+                }
+            },
+            "ShowConfig": {
+                "type": "object",
+                "description": "Configurações de exibição na resposta da API",
+                "properties": {
+                    "maneuvers": {
+                        "type": "string",
+                        "description": "Define se o rotograma (instruções de navegação) da rota será retornado:\n- `\"false\"`: Não retornar\n- `\"true\"`: Rotograma simplificado\n- `\"full\"`: Rotograma detalhado\n\n**📍 Planos:** Disponível nos planos Silver e Gold",
+                        "enum": [
+                            "false",
+                            "true",
+                            "full"
+                        ],
+                        "default": "false"
+                    },
+                    "truck_scales": {
+                        "type": "boolean",
+                        "description": "Define se as balanças presentes na rota serão retornadas",
+                        "default": true
+                    },
+                    "ufs": {
+                        "type": "boolean",
+                        "description": "Define se os estados brasileiros (UFs) por onde a rota passa serão retornados\n\n**📍 Planos:** Disponível nos planos Silver e Gold",
+                        "default": false
+                    },
+                    "segments_information": {
+                        "type": "boolean",
+                        "description": "Define se as informações detalhadas por trecho da rota serão retornadas. Calcula o valor do pedágio de acordo com os eixos passados em cada trecho.\n\n**⚠️ IMPORTANTE:** Deve ser `true` quando usar eixos variáveis nos locations (Opção 3). Quando ativado, `config.vehicle.axis` deve ser `\"0\"` e `config.route.calculate_return` deve ser `false`",
+                        "default": false
+                    },
+                    "private_places": {
+                        "type": "boolean",
+                        "description": "Define se os locais privados cadastrados próximos à rota serão retornados\n\n**📍 Plano:** Disponível apenas no plano Gold",
+                        "default": false
+                    },
+                    "static_image": {
+                        "type": "boolean",
+                        "description": "Define se uma imagem estática da rota será gerada e retornada\n\n**📍 Planos:** Disponível nos planos Silver e Gold",
+                        "default": false
+                    },
+                    "link_to_qualp": {
+                        "type": "boolean",
+                        "description": "Define se um link para visualizar a rota no Portal QualP será retornado",
+                        "default": true
+                    },
+                    "link_to_qualp_report": {
+                        "type": "boolean",
+                        "description": "Define se um link para o relatório detalhado da rota no Portal QualP será retornado",
+                        "default": false
+                    },
+                    "polyline": {
+                        "type": "boolean",
+                        "description": "Define se a polilinha (geometria) da rota será retornada",
+                        "default": true
+                    },
+                    "simplified_polyline": {
+                        "type": "boolean",
+                        "description": "Define se a polilinha simplificada (menos pontos, otimizada para reduzir tamanho) será retornada",
+                        "default": true
+                    },
+                    "tolls": {
+                        "type": "boolean",
+                        "description": "Define se as informações de pedágios (praças, valores, localização) serão retornadas",
+                        "default": true
+                    },
+                    "freight_table": {
+                        "type": "boolean",
+                        "description": "Define se os valores da tabela frete ANTT serão retornados",
+                        "default": true
+                    },
+                    "fuel_consumption": {
+                        "type": "boolean",
+                        "description": "Define se o cálculo de consumo de combustível será retornado",
+                        "default": false
+                    }
+                }
+            },
+            "RouteResponse": {
+                "type": "object",
+                "description": "Resposta do cálculo de rota. A estrutura retorna os dados diretamente, sem envelope de success/data/message.\n\n**⚠️ Observação:** Quando `config.route.alternative_routes` é maior que 0, a resposta terá um array chamado `rotas` contendo a rota principal e as alternativas.",
+                "properties": {
+                    "distancia": {
+                        "type": "object",
+                        "description": "Distância total da rota",
+                        "properties": {
+                            "texto": {
+                                "type": "string",
+                                "description": "Distância formatada como texto",
+                                "example": "437 km"
+                            },
+                            "valor": {
+                                "type": "number",
+                                "description": "Distância em quilômetros",
+                                "example": 437
+                            }
+                        }
+                    },
+                    "distancia_nao_pavimentada": {
+                        "type": "object",
+                        "description": "Distância em vias não pavimentadas",
+                        "properties": {
+                            "texto": {
+                                "type": "string",
+                                "example": "0 km"
+                            },
+                            "valor": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "percentual_texto": {
+                                "type": "string",
+                                "example": "0%"
+                            },
+                            "percentual_valor": {
+                                "type": "number",
+                                "example": 0
+                            }
+                        }
+                    },
+                    "informacao_trechos": {
+                        "type": "array",
+                        "description": "Informações detalhadas de cada trecho da rota (retornado quando show.segments_information = true)",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "nome": {
+                                    "type": "string",
+                                    "example": "sao paulo/sp"
+                                },
+                                "trecho": {
+                                    "type": "object",
+                                    "properties": {
+                                        "origem": {
+                                            "type": "string"
+                                        },
+                                        "destino": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "coordenadas": {
+                                    "type": "object",
+                                    "properties": {
+                                        "origem": {
+                                            "type": "object",
+                                            "properties": {
+                                                "lat": {
+                                                    "type": "number"
+                                                },
+                                                "lng": {
+                                                    "type": "number"
+                                                }
+                                            }
+                                        },
+                                        "destino": {
+                                            "type": "object",
+                                            "properties": {
+                                                "lat": {
+                                                    "type": "number"
+                                                },
+                                                "lng": {
+                                                    "type": "number"
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "eixos": {
+                                    "type": "integer",
+                                    "description": "Número de eixos do veículo neste trecho"
+                                },
+                                "distancia": {
+                                    "type": "number",
+                                    "description": "Distância do trecho em quilômetros"
+                                },
+                                "pracas": {
+                                    "type": "array",
+                                    "description": "Praças de pedágio neste trecho",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "duracao": {
+                        "type": "object",
+                        "description": "Duração estimada da viagem",
+                        "properties": {
+                            "texto": {
+                                "type": "string",
+                                "description": "Duração formatada (HH:MM:SS)",
+                                "example": "04:35:02"
+                            },
+                            "valor": {
+                                "type": "integer",
+                                "description": "Duração em segundos",
+                                "example": 16502
+                            }
+                        }
+                    },
+                    "endereco_inicio": {
+                        "type": "string",
+                        "description": "Endereço inicial da rota",
+                        "example": "sao paulo/sp"
+                    },
+                    "endereco_fim": {
+                        "type": "string",
+                        "description": "Endereço final da rota",
+                        "example": "rio de janeiro/rj"
+                    },
+                    "coordenada_inicio": {
+                        "type": "string",
+                        "description": "Coordenadas iniciais (lat,lng)",
+                        "example": "-23.56287,-46.65469"
+                    },
+                    "coordenada_fim": {
+                        "type": "string",
+                        "description": "Coordenadas finais (lat,lng)",
+                        "example": "-22.91216,-43.17501"
+                    },
+                    "locais_privados": {
+                        "type": "array",
+                        "description": "Lugares privados cadastrados próximos à rota (retornado quando show.private_places = true)",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "rotograma": {
+                        "type": "array",
+                        "description": "Instruções de navegação passo a passo (retornado quando show.maneuvers = true ou full)",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "instrucao": {
+                                    "type": "string",
+                                    "example": "Conduza para noroeste na Avenida Paulista."
+                                }
+                            }
+                        }
+                    },
+                    "rota_imagem": {
+                        "type": "string",
+                        "description": "URL da imagem estática da rota (retornado quando show.static_image = true)",
+                        "example": "https://link.qualp.com.br/3/wTpgI9"
+                    },
+                    "pedagios": {
+                        "type": "array",
+                        "description": "Lista de pedágios na rota (retornado quando show.tolls = true)",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id_api": {
+                                    "type": "string"
+                                },
+                                "codigo_antt": {
+                                    "type": "string"
+                                },
+                                "concessionaria": {
+                                    "type": "string"
+                                },
+                                "nome": {
+                                    "type": "string"
+                                },
+                                "uf": {
+                                    "type": "string"
+                                },
+                                "municipio": {
+                                    "type": "string"
+                                },
+                                "rodovia": {
+                                    "type": "string"
+                                },
+                                "km": {
+                                    "type": "string"
+                                },
+                                "tarifa": {
+                                    "type": "object",
+                                    "description": "Valores de tarifa por número de eixos",
+                                    "additionalProperties": {
+                                        "type": "number"
+                                    }
+                                },
+                                "tarifa_tag": {
+                                    "type": "object",
+                                    "description": "Valores com desconto de tag por número de eixos",
+                                    "additionalProperties": {
+                                        "type": "number"
+                                    }
+                                },
+                                "special_toll": {
+                                    "type": "boolean"
+                                },
+                                "porcentagem_fim_semana": {
+                                    "type": "number"
+                                },
+                                "porcentagem_tag": {
+                                    "type": "number"
+                                },
+                                "porcentagem_tag_arredondamento": {
+                                    "type": "string"
+                                },
+                                "is_ferry": {
+                                    "type": "integer"
+                                },
+                                "is_free_flow": {
+                                    "type": "integer"
+                                },
+                                "p_index": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    },
+                    "tabela_frete": {
+                        "type": "object",
+                        "description": "Valores da tabela frete ANTT (retornado quando show.freight_table = true)",
+                        "properties": {
+                            "dados": {
+                                "type": "object",
+                                "description": "Dados da tabela frete por categoria, eixos e tipo de carga"
+                            },
+                            "antt_resolucao": {
+                                "type": "object",
+                                "properties": {
+                                    "nome": {
+                                        "type": "string"
+                                    },
+                                    "data": {
+                                        "type": "string"
+                                    },
+                                    "data_final": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "url": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "balancas": {
+                        "type": "array",
+                        "description": "Balanças presentes na rota (retornado quando show.truck_scales = true)",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "lat": {
+                                    "type": "number"
+                                },
+                                "lng": {
+                                    "type": "number"
+                                },
+                                "nome": {
+                                    "type": "string"
+                                },
+                                "rodovia": {
+                                    "type": "string"
+                                },
+                                "uf": {
+                                    "type": "string"
+                                },
+                                "uf_ibge": {
+                                    "type": "integer"
+                                },
+                                "km": {
+                                    "type": "string"
+                                },
+                                "sentido": {
+                                    "type": "string"
+                                },
+                                "concessionaria": {
+                                    "type": "string"
+                                },
+                                "concessionaria_id": {
+                                    "type": "integer"
+                                },
+                                "logo": {
+                                    "type": "string"
+                                },
+                                "p_index": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    },
+                    "polilinha_codificada": {
+                        "type": "string",
+                        "description": "String codificada da polilinha (geometria completa da rota) - retornado quando show.polyline = true"
+                    },
+                    "polilinha_simplificada": {
+                        "type": "string",
+                        "description": "String simplificada da polilinha (menos pontos) - retornado quando show.simplified_polyline = true"
+                    },
+                    "link_site_qualp": {
+                        "type": "string",
+                        "description": "Link para visualizar a rota no Portal QualP (retornado quando show.link_to_qualp = true)"
+                    },
+                    "link_site_qualp_report": {
+                        "type": "string",
+                        "description": "Link para o relatório detalhado da rota (retornado quando show.link_to_qualp_report = true)"
+                    },
+                    "locais": {
+                        "type": "array",
+                        "description": "Lista dos locais da rota",
+                        "items": {
+                            "type": "string",
+                            "example": "São Paulo/SP"
+                        }
+                    },
+                    "id_transacao": {
+                        "type": "integer",
+                        "description": "ID único da transação",
+                        "example": 166944824
+                    },
+                    "roteador_selecionado": {
+                        "type": "string",
+                        "description": "Roteador utilizado para calcular a rota",
+                        "example": "qualp"
+                    },
+                    "calcular_volta": {
+                        "type": "boolean",
+                        "description": "Indica se a volta foi calculada"
+                    },
+                    "otimizar_rota": {
+                        "type": "boolean",
+                        "description": "Indica se a rota foi otimizada"
+                    },
+                    "pedagio_data_retroativa": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Data utilizada para cálculo dos pedágios (formato YYYY-MM-DD)",
+                        "example": "2025-11-26"
+                    },
+                    "consumo_combustivel": {
+                        "type": "number",
+                        "description": "Consumo estimado de combustível em litros (retornado quando show.fuel_consumption = true)",
+                        "example": 182.08
+                    },
+                    "meta_data": {
+                        "type": "string",
+                        "description": "Metadados adicionais"
+                    },
+                    "rotas": {
+                        "type": "array",
+                        "description": "**Retornado apenas quando config.route.alternative_routes > 0**\n\nArray contendo a rota principal (índice 0) e as rotas alternativas (índices seguintes). Cada item do array possui a mesma estrutura dos campos acima.",
+                        "items": {
+                            "type": "object",
+                            "description": "Cada rota possui a mesma estrutura descrita neste schema"
+                        }
+                    }
+                }
+            },
+            "FreightTableFreightType": {
+                "type": "string",
+                "description": "Tabela de frete ANTT utilizada no cálculo.\n\n| Valor | Tabela | Descrição |\n|-------|--------|-----------|\n| `A` | Cavalo e carreta do contratado | O transportador usa seu próprio veículo e implemento rodoviário. |\n| `B` | Somente carreta do contratante | O transportador usa apenas seu veículo, e o implemento é fornecido pelo contratante. |\n| `C` | Alto desempenho cavalo e carreta | O transportador usa seu próprio veículo e implemento, em operação de alto desempenho. |\n| `D` | Alto desempenho carreta do contratante | O transportador usa apenas seu veículo, e o implemento é do contratante, em operação de alto desempenho. |",
+                "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                ],
+                "x-enum-descriptions": [
+                    "Tabela A - Cavalo e carreta do contratado: O transportador usa seu próprio veículo e implemento rodoviário.",
+                    "Tabela B - Somente carreta do contratante: O transportador usa apenas seu veículo, e o implemento é fornecido pelo contratante.",
+                    "Tabela C - Alto desempenho cavalo e carreta: O transportador usa seu próprio veículo e implemento, em operação de alto desempenho.",
+                    "Tabela D - Alto desempenho carreta do contratante: O transportador usa apenas seu veículo, e o implemento é do contratante, em operação de alto desempenho."
+                ]
+            },
+            "FreightTableLoadType": {
+                "type": "string",
+                "description": "Tipo de carga conforme categorização ANTT",
+                "enum": [
+                    "granel_solido",
+                    "granel_liquido",
+                    "frigorificada",
+                    "conteineirizada",
+                    "geral",
+                    "neogranel",
+                    "perigosa_granel_solido",
+                    "perigosa_granel_liquido",
+                    "perigosa_frigorificada",
+                    "perigosa_conteineirizada",
+                    "perigosa_geral",
+                    "granel_pressurizada"
+                ],
+                "x-enum-descriptions": [
+                    "Granel sólido",
+                    "Granel líquido",
+                    "Frigorificada",
+                    "Conteinerizada",
+                    "Carga Geral",
+                    "Neogranel",
+                    "Perigosa Granel Sólido",
+                    "Perigosa Granel Líquido",
+                    "Perigosa Carga Frigorificada",
+                    "Perigosa Conteinerizada",
+                    "Perigosa Carga Geral",
+                    "Carga Granel Pressurizada"
+                ]
+            },
+            "FreightTableCalculateRequest": {
+                "type": "object",
+                "description": "Use **`distance`** (quilometragem) **ou** **`locations`** (lista de locais em sequência), exclusivamente. Os demais campos são sempre obrigatórios.",
+                "required": [
+                    "axis",
+                    "freight_type",
+                    "load_type",
+                    "is_empty_return"
+                ],
+                "properties": {
+                    "distance": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Distância do trecho em quilômetros. Obrigatório se `locations` não for enviado."
+                    },
+                    "locations": {
+                        "type": "array",
+                        "description": "Lista ordenada de locais (texto livre, ex.: cidade/UF). Mínimo 2 itens. Obrigatório se `distance` não for enviado.",
+                        "minItems": 2,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "axis": {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 9,
+                        "description": "Número de eixos do conjunto (2 a 9)"
+                    },
+                    "freight_type": {
+                        "$ref": "#/components/schemas/FreightTableFreightType"
+                    },
+                    "load_type": {
+                        "$ref": "#/components/schemas/FreightTableLoadType"
+                    },
+                    "is_empty_return": {
+                        "type": "boolean",
+                        "description": "Indica se há retorno vazio (aplica regras de custo correspondentes)"
+                    },
+                    "retroactive_date": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Data base para vigência da tabela (formato **Y-m-d**). Se omitida, costuma ser assumida a data atual no servidor."
+                    }
+                }
+            },
+            "FreightTableCosts": {
+                "type": "object",
+                "required": [
+                    "freight_cost",
+                    "load_unload_cost"
+                ],
+                "properties": {
+                    "freight_cost": {
+                        "type": "number",
+                        "format": "float",
+                        "description": "Valor de referência do frete mínimo (tabela vigente)"
+                    },
+                    "load_unload_cost": {
+                        "type": "number",
+                        "format": "float",
+                        "description": "Valor de referência de carga e descarga (CC)"
+                    }
+                }
+            },
+            "FreightTableAnttResolution": {
+                "type": "object",
+                "description": "Identificação da resolução normativa da ANTT cuja tabela foi aplicada neste cálculo.",
+                "additionalProperties": false,
+                "required": [
+                    "name",
+                    "date",
+                    "end_date",
+                    "url"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Nome ou título da resolução (por exemplo, número e referência no DOU).",
+                        "example": "RESOLUÇÃO ANTT Nº 6.034"
+                    },
+                    "date": {
+                        "type": "string",
+                        "description": "Data de publicação ou início de vigência da resolução, no formato retornado pela fonte (geralmente dia/mês/ano).",
+                        "example": "18/01/2024"
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "description": "Data final de vigência da resolução, quando houver; em formato textual conforme a API.",
+                        "example": "12/07/2024"
+                    },
+                    "url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "Endereço oficial (URL) onde a resolução pode ser consultada, em geral no Diário Oficial da União ou órgão competente.",
+                        "example": "https://www.in.gov.br/en/web/dou/-/resolucao-n-6.034-de-18-de-janeiro-de-2024-538363035"
+                    }
+                }
+            },
+            "FreightTableAnttResolutionRequest": {
+                "type": "object",
+                "properties": {
+                    "retroactive_date": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Data retroativa para consulta da resolução vigente naquele período (formato **Y-m-d**). Se omitido, retorna a resolução **atual**.",
+                        "example": "2024-01-15"
+                    }
+                }
+            },
+            "FreightTableAnttResolutionResponse": {
+                "type": "object",
+                "description": "Dados da resolução ANTT vigente na data consultada.",
+                "additionalProperties": false,
+                "required": [
+                    "name",
+                    "date",
+                    "end_date",
+                    "url"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Nome/identificador da resolução ANTT.",
+                        "example": "Resolução ANTT nº 6.442/2023"
+                    },
+                    "date": {
+                        "type": "string",
+                        "description": "Data de início de vigência da resolução (formato **Y-m-d**).",
+                        "example": "2023-06-01"
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Data de fim de vigência (formato **Y-m-d**). `null` se a resolução ainda está em vigor.",
+                        "example": null
+                    },
+                    "url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL do documento oficial da resolução no site da ANTT.",
+                        "example": "https://www.antt.gov.br/..."
+                    }
+                }
+            },
+            "FreightTableCalculateResponse": {
+                "type": "object",
+                "required": [
+                    "params",
+                    "data",
+                    "antt_resolution"
+                ],
+                "properties": {
+                    "params": {
+                        "type": "object",
+                        "description": "Eco dos parâmetros de entrada normalizados que foram efetivamente considerados no cálculo (inclui valores padrão aplicados pelo servidor).",
+                        "properties": {
+                            "locations": {
+                                "type": "array",
+                                "description": "Lista ordenada de locais informados na requisição. Quando o cálculo usou apenas distância, costuma vir vazia.",
+                                "items": {
+                                    "type": "string",
+                                    "description": "Texto do local (ex.: município/UF ou endereço) na ordem do roteiro."
+                                }
+                            },
+                            "distance": {
+                                "type": "number",
+                                "description": "Distância do trecho em quilômetros utilizada na tabela, ou valor derivado do roteiro quando enviado por locais."
+                            },
+                            "axis": {
+                                "type": "integer",
+                                "description": "Número de eixos do conjunto (entre 2 e 9) considerado para a faixa da tabela."
+                            },
+                            "freight_type": {
+                                "type": "string",
+                                "description": "Tabela de frete aplicada: A (cavalo e carreta do contratado), B (somente carreta do contratante), C ou D (alto desempenho)."
+                            },
+                            "load_type": {
+                                "type": "string",
+                                "description": "Categoria de carga ANTT utilizada (ex.: granel sólido, carga geral, frigorificada)."
+                            },
+                            "is_empty_return": {
+                                "type": "boolean",
+                                "description": "Indica se o cenário contempla retorno vazio, o que altera os fatores de frete e de carga/descarga."
+                            },
+                            "retroactive_date": {
+                                "type": "string",
+                                "format": "date",
+                                "description": "Data de referência no formato **Y-m-d** para definir qual revisão da tabela normativa vale para o pedido."
+                            }
+                        }
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/FreightTableCosts"
+                    },
+                    "antt_resolution": {
+                        "$ref": "#/components/schemas/FreightTableAnttResolution"
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Roteirizador",
+            "description": "API de cálculo de rotas com informações completas sobre distância, tempo, pedágios, consumo de combustível e muito mais. Suporta diferentes tipos de veículos, otimização de rotas e configurações avançadas."
+        },
+        {
+            "name": "Tabela Frete",
+            "description": "Cálculo de valores de referência de frete mínimo e carga/descarga conforme tabelas ANTT. Envie distância (km) ou sequência de locais (mínimo 2), número de eixos (2–9), tipo de tabela (A–D), tipo de carga, indicação de retorno vazio e, opcionalmente, data retroativa (Y-m-d)."
+        },
+        {
+            "name": "Geocodificação",
+            "description": "APIs de geocodificação e geocodificação reversa. Converta endereços em coordenadas geográficas (Geocode) ou coordenadas em endereços (Reverse Geocode). Disponível em duas versões: V1 (simplificada) e V2 (completa com detalhes estruturados)."
+        },
+        {
+            "name": "Análise Geoespacial",
+            "description": "APIs de análise geoespacial avançada. Calcule áreas alcançáveis (isochrones) a partir de um ponto de origem dentro de um intervalo de tempo especificado, ou obtenha matrizes de distância e tempo (matrix) entre múltiplos locais de origem e destino. Retorna dados em formatos otimizados para visualização em mapas."
+        },
+        {
+            "name": "Evitar Locais",
+            "description": "APIs para gerenciar locais a serem evitados nas rotas (Avoid Locations). Permite criar, listar, atualizar e remover locais que o roteirizador deve evitar ao calcular rotas. Os locais podem ser definidos por coordenadas ou polígonos, e podem ser filtrados por tipo de veículo e número de eixos. Disponível apenas no plano Gold."
+        },
+        {
+            "name": "Exceções de Rotas",
+            "description": "APIs para gerenciar exceções de rotas (Router Exceptions). Permite criar, listar, atualizar e remover exceções que forçam o roteirizador a passar por pontos intermediários específicos entre origem e destino. As exceções podem ser filtradas por tipo de veículo e faixa de eixos. Útil para estabelecer rotas obrigatórias em cenários específicos. Disponível apenas no plano Gold."
+        },
+        {
+            "name": "Locais Privados",
+            "description": "Na API de Locais Privados do QualP, você pode cadastrar e gerenciar seus próprios locais, incluindo categorias, informações detalhadas dos locais e áreas específicas. Estes locais podem ser utilizados em conjunto com a API de Roteirização (v4) para verificar quais locais privados cadastrados estão presentes em uma rota desejada. Por exemplo, você pode fazer uma consulta para uma rota de Ponta Grossa - PR para Curitiba - PR e verificar quais dos seus locais privados estão presentes ao longo do trajeto.\n\n**Funcionalidades:**\n- **Categorias**: Crie, atualize e remova categorias para organizar seus locais\n- **Locais**: Cadastre locais com informações completas (nome, endereço, coordenadas, contatos, horários, website)\n- **Áreas**: Defina áreas específicas dentro dos locais (estacionamento, carga/descarga, etc.) com polígonos\n- **Integração com Roteirização**: Use `show.private_places = true` na API v4 para visualizar seus locais nas rotas\n- **Integration ID**: Todos os recursos usam integration_id como identificador único do seu sistema\n\n**📍 Plano:** Disponível apenas no plano Gold"
+        }
+    ]
+}
